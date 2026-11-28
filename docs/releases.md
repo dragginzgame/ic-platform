@@ -5,6 +5,25 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Runtime 0.23.29
+
+Published the opt-in ICP ledger balance client from
+`de5e2dbd3dc1414e4ba9ea55f6d32629861e86f3` with Toko Tooling 0.46.9.
+All 59 Linux release qualification targets passed with Rust 1.100.0. The
+installed ledger fixture checked both targets, default and non-default accounts,
+and the typed reply and failure paths. Both fresh RustSec audits reported zero
+known vulnerabilities. [ICP ledger qualification](qualification/icp-ledger.md)
+
+Each downloaded archive matched the local package, registry checksum, annotated
+tag and package source path. The Runtime registry entry includes the `icp-ledger`
+feature. [Runtime tag](https://github.com/dragginzgame/ic-platform/tree/runtime-v0.23.29)
+
+| Package | Registry SHA-256 |
+|---|---|
+| ic-platform-runtime-guard | `0ae1ae4f87f7c5aaf42ec2272cf37f2a00c037d965662a89db498a797106466a` |
+| ic-platform-macros | `12d10d250b16fa9d86e04ae1d92e1ca342d7b02b1d91f42a4ef1ce813c99baec` |
+| ic-platform-runtime | `c189d24f34216d93c5acf8bcd3c28dc7dc6046d704bf538b461c19569450d2f7` |
+
 ## Runtime 0.23.28
 
 Published the automatic update wrapper cleanup from
