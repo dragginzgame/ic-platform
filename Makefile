@@ -59,6 +59,7 @@ help:
 	  'qualify-types-consumer  Compare published identities and execute native/Wasm fixtures' \
 	  'qualify-runtime-call   Check inert call preparation and ownership' \
 	  'qualify-runtime-consumer  Execute the local Types/Runtime boundary on native and Wasm' \
+	  'qualify-icp-ledger    Run the typed ICP balance client against installed fixtures' \
 	  'qualify-runtime-ic0    Execute the IC0 cost and one-way submission ABI harness' \
 	  'qualify-runtime-awaited  Execute first-poll and callback custody in the Wasm host' \
 	  'qualify-runtime-guard  Check exact guard versions and mixed-executor refusal' \
@@ -170,6 +171,17 @@ qualify-runtime-installed: qualification-tooling-check runtime-server-check buil
 	node qualification/runtime-system.mjs
 	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p runtime-installed
 	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)/qualification" --package runtime-rollback --target wasm32-unknown-unknown --forbid-pattern '^(?!(runtime-rollback|ic-platform-protocol|ic-platform-runtime|ic-platform-runtime-guard|ic-platform-macros|ic-platform-types|cfg-if|crc32fast|serde|serde_core|serde_derive|serde_bytes|thiserror|thiserror-impl|proc-macro2|quote|syn|unicode-ident)$$)' --require ic-platform-protocol=1 --require ic-platform-runtime=1 --require ic-platform-runtime-guard=1 --require ic-platform-macros=1 --require ic-platform-types=1
+
+.PHONY: qualify-icp-ledger
+qualify-icp-ledger: qualification-tooling-check runtime-server-check
+	cargo clippy --locked -p ic-platform-runtime --features icp-ledger --all-targets -- -D warnings
+	cargo clippy --locked -p ic-platform-runtime --features icp-ledger --target wasm32-unknown-unknown -- -D warnings
+	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p ic-platform-runtime --features icp-ledger --no-deps
+	cargo clippy --locked --manifest-path qualification/Cargo.toml -p runtime-installed --all-targets -- -D warnings
+	cargo clippy --locked --manifest-path qualification/Cargo.toml -p runtime-exports --no-default-features --features icp-ledger --target wasm32-unknown-unknown -- -D warnings
+	$(ENGINE_WASM_ENV) cargo build --locked --manifest-path qualification/Cargo.toml -p runtime-exports --no-default-features --features icp-ledger --target wasm32-unknown-unknown --release --target-dir target/runtime-icp-ledger
+	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p runtime-installed -- icp-ledger
+	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)/qualification" --package runtime-exports --no-default-features --features icp-ledger --forbid-pattern '^(ic-platform|ic-agent|candid|ic-testkit|wat)$$' --require ic-platform-protocol=1 --require ic-platform-runtime=1 --require ic-platform-runtime-guard=1 --require ic-platform-macros=1 --require ic-platform-types=1
 
 .PHONY: qualify-runtime-guard
 qualify-runtime-guard: qualification-tooling-check

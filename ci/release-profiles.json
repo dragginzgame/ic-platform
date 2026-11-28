@@ -42,6 +42,7 @@
     "qualify-runtime-input-ui",
     "qualify-runtime-exports",
     "qualify-runtime-installed",
+    "qualify-icp-ledger",
     "check-upgrade-tooling",
     "qualify-auth-runtime",
     "qualify-runtime-raw",

@@ -35,8 +35,8 @@ no `data-encoding` dependency. Its SHA-256 is
 `4f6c4c1f4cd93bf0143623ad199f705151a9508c746ad9dbed3eda4972f5d14f`.
 [Types tag](https://github.com/dragginzgame/ic-platform/tree/types-v0.21.6)
 
-The private qualification manifest pins the prior Types release at 0.21.5 so
-the regression comparison keeps exercising the original codec.
+The release qualification compared against Types 0.21.5 to exercise the
+original codec.
 
 The Principal query rebuilt from the release commit measured 46,215 module
 bytes and 26,102 code section payload bytes. Its SHA-256 is

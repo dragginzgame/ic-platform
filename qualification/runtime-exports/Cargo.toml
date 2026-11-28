@@ -22,6 +22,7 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = ["generated"]
 generated = ["candidate-runtime/entrypoint-macros"]
+icp-ledger = ["generated", "candidate-runtime/icp-ledger", "dep:candidate-types"]
 raw = ["candidate-runtime/system-raw"]
 principal-text = ["generated", "dep:candidate-types"]
 

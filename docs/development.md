@@ -4,7 +4,8 @@ See the [release evidence](releases.md) for the latest published product version
 Qualification packages remain private and outside release groups. Publication covers
 implemented scopes. Production migrations and broader design qualification remain separate.
 
-Qualification selects Testkit through `qualification/Cargo.lock` and names two Platform
+Qualification selects Testkit and published Types 0.21.6 through
+`qualification/Cargo.lock`. It names two Platform
 roles: `candidate-platform` tests local source, while `published-platform`
 checks the registry verifier from the 0.35 line. The qualification manifest
 and lock select their versions. The verifiers exchange certificate and principal
@@ -107,7 +108,7 @@ IC stop/drain/upgrade/start semantics through PocketIC. CI runs both.
 ## Setup and dependencies
 
 Use Rust 1.100.0 with rustfmt, Clippy and `wasm32-unknown-unknown`, as selected in
-`rust-toolchain.toml`. Toko Tooling 0.46.5 is selected exactly by Cargo and installed via
+`rust-toolchain.toml`. Toko Tooling 0.46.9 is selected exactly by Cargo and installed via
 its authenticated exporter. Root company files and `vendor/toko-tooling/` are
 managed; consumer commands live in the root Makefile.
 
@@ -170,7 +171,7 @@ packages. A dash means the package has no release group. Use Cargo's
 
 ```sh
 # Networked, deliberate lockfile update; optional package/version selection:
-make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.46.5
+make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.46.9
 ```
 
 Without selectors, `deps-update` updates all dependencies within the declared

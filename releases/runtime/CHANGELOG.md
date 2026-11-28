@@ -4,6 +4,13 @@ Release group: `runtime`. Covered packages: `ic-platform-runtime` and, from
 0.23.3, `ic-platform-runtime-guard` and `ic-platform-macros`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.23.29] - 2026-11-28
+
+### ➕ Added
+
+- Add an opt-in typed ICP ledger balance client with canonical and explicit
+  canister targets, bounded waits and checked e8s results. [#45 — Expose a typed ICP ledger balance client with canonical and explicit targets](https://github.com/dragginzgame/ic-platform/issues/45)
+
 ## [0.23.28] - 2026-11-28
 
 ### ⚡ Performance

@@ -31,6 +31,8 @@ mod execution_types;
     all(feature = "call-ic0", target_arch = "wasm32")
 ))]
 pub mod executor;
+#[cfg(feature = "icp-ledger")]
+pub mod icp_ledger;
 #[cfg(feature = "raw-rand")]
 pub mod raw_rand;
 /// Execution observations used in endpoint signatures on a native build.

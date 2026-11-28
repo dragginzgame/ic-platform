@@ -128,6 +128,12 @@ reported by success or Duplicate, and distinct CMC credit, processing, refusal,
 refund and unknown outcomes. Toko retains transport, spending authority,
 journaling, replay decisions and installed acceptance.
 
+[Platform #45](https://github.com/dragginzgame/ic-platform/issues/45) adds the
+opt-in [typed Runtime ICP balance client](qualification/icp-ledger.md). It reads
+the caller-selected Account using a bounded wait and returns a checked e8s
+amount. Toko owns account selection, FundsManage authorization before and after
+the await, and application error mapping.
+
 Fresh crates.io inspection on 17 November 2026 still selects Agent 0.49.3 as
 latest, with nonoptional elliptic-curve 0.13, k256 0.13.4 and p256 0.13.2 paths.
 The [current advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html) still

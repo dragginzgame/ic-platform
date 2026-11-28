@@ -13,6 +13,11 @@ With the `raw-rand` feature, `raw_rand::request(wait_seconds).await` requests
 and attaches zero cycles. Its error preserves submission refusal, rejection,
 uncertain outcome or malformed framing.
 
+With the `icp-ledger` feature, `icp_ledger::IcpLedger::nns()` reads balances
+from the canonical NNS ICP ledger. `IcpLedger::new(principal)` lets the caller
+select the ledger. Both use `balance_e8s(&account, wait_seconds)` with a bounded
+wait and return a checked `u64` balance or a typed error.
+
 Caller-owned global timer exports can enter `executor::run_global_timer` through
 the same executor, with no ordinary reply authority. `system::global_timer_set`
 and `system::canister_version` expose IC operations; scheduling remains with the

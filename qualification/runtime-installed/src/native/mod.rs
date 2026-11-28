@@ -3,6 +3,7 @@ mod callbacks;
 mod cross_subnet;
 mod identity;
 mod inspection;
+mod ledger;
 mod raw;
 mod timer;
 mod upgrade;
@@ -14,8 +15,14 @@ pub(super) fn run() -> Result<(), Box<dyn std::error::Error>> {
     match std::env::args().nth(1).as_deref() {
         Some("raw") => return raw::run(),
         Some("timer") => return timer::run(),
+        Some("icp-ledger") => {
+            return tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?
+                .block_on(ledger::verify());
+        }
         None => {}
-        _ => return Err("expected no arguments, raw or timer".into()),
+        _ => return Err("expected no arguments, raw, timer or icp-ledger".into()),
     }
     timer::run()?;
     tokio::runtime::Builder::new_current_thread()
