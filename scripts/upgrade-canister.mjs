@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const icp = fileURLToPath(new URL('../.tools/ic/bin/icp', import.meta.url));
 
 let stage = 'preflight';
 try {
@@ -41,7 +44,7 @@ try {
   }
   async function run(args, quiet = false) {
     return new Promise((resolveResult, reject) => {
-      const child = spawn('icp', args, { stdio: ['inherit', 'pipe', 'inherit'], shell: false });
+      const child = spawn(icp, args, { stdio: ['inherit', 'pipe', 'inherit'], shell: false });
       let output = '', timedOut = false, oversized = false;
       const timeout = setTimeout(() => { timedOut = true; child.kill('SIGKILL'); }, seconds * 1000);
       const began = Date.now();
@@ -74,6 +77,11 @@ try {
     if (expected && state !== expected) throw new Error(`Required ${expected}, observed ${state}; refusing to proceed`);
     if (verifyHash && result.module_hash !== `0x${hash}`) throw new Error('Installed module hash does not match the selected artifact');
     return state;
+  }
+  const report = (await run(['--version'], true)).trimEnd();
+  const release = /^icp (0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.exec(report);
+  if (!release || BigInt(release[1]) < 1n || (release[1] === '1' && BigInt(release[2]) < 9n)) {
+    throw new Error('Expected ICP CLI 1.9.0 or newer. Run make install-ic-tools ic-tools-check.');
   }
   const initial = await status();
   if (initial !== 'Stopped') {

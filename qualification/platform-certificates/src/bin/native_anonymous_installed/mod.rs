@@ -187,8 +187,20 @@ impl Cli {
 }
 
 pub(super) fn check() -> Result<()> {
-    let binary = std::env::var_os("ICP_CLI").map_or_else(|| PathBuf::from("icp"), PathBuf::from);
-    assert_eq!(run(Command::new(&binary).arg("--version"))?, b"icp 1.7.0\n");
+    let binary = PathBuf::from(
+        std::env::var_os("ICP_CLI")
+            .ok_or("run make qualify-native-signed to select the installed ICP CLI")?,
+    );
+    let report = String::from_utf8(run(Command::new(&binary).arg("--version"))?)?;
+    let version = semver::Version::parse(
+        report
+            .trim_end()
+            .strip_prefix("icp ")
+            .ok_or("expected icp version")?,
+    )?;
+    if !version.pre.is_empty() || (version.major, version.minor) < (1, 9) {
+        return Err(format!("ICP CLI 1.9.0 or newer required, got {version}").into());
+    }
     let wasm = wat::parse_str(
         r#"(module
       (import "ic0" "msg_reply_data_append" (func $append (param i32 i32)))
@@ -227,7 +239,7 @@ pub(super) fn check() -> Result<()> {
         assert!(after.version>before.version);
         assert!(matches!(after.status,ic_platform_protocol::management_snapshots::Status::Running));
         assert_eq!(cli.call(&client,target,target,"echo",b"").await?,b"anonymous installed");
-        println!("ICP CLI 1.7.0 anonymous create/install/call/stop/Stopped/upgrade/start and original-request recovery passed: {target}");
+        println!("ICP CLI {version} anonymous create/install/call/stop/Stopped/upgrade/start and original-request recovery passed: {target}");
         pic.drop().await;
         Ok::<_,Box<dyn std::error::Error>>(())
     })

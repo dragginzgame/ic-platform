@@ -35,10 +35,13 @@ and certificate verifier. There is no signer fallback, retry or expiry renewal.
   IDs, exact bytes, effective target, offline certificate replay and version
   advancement are asserted. Host Process bounds CLI execution and owns cleanup.
 
-Normal setup now uses `make install-tools tools-check` to admit ICP CLI 1.7.0.
+Normal setup uses `make install-tools tools-check` to admit ICP CLI 1.9.0
+through the shared Toko Tooling catalog. The offline check verifies the
+published archive checksum, installed bytes and executable version.
 `make qualify-native-signed` selects this checkout's `.tools/ic/bin/icp` and
 checks its admission before running. Regular CI includes this journey and the
-Blob native/Wasm targets on Linux and both macOS architectures.
+Blob native/Wasm targets on Linux x86-64 and Apple Silicon.
+[Shared installer change for Platform #46](https://github.com/dragginzgame/ic-platform/issues/46)
 
 The original Linux run used `/home/adam/projects/canic/.tools/ic/bin/icp` read-only;
 the PATH binary was 1.6.0. The server was PocketIC 16.1.0, Testkit 0.107.4 and

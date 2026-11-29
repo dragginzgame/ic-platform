@@ -8,7 +8,6 @@ import {spawnSync} from 'node:child_process';
 const version = '16.1.0';
 const assets = {
   'x64-linux': ['x86_64-linux', '131219d90dcf9bf6f3ed8ee02d8f55504ea24a6db382f5680675b7bd6b7ed3bf'],
-  'x64-darwin': ['x86_64-darwin', 'af9ad2d781530a43556ef2d1c8f93db99a2425c6cabdc78520f61922399ed530'],
   'arm64-darwin': ['arm64-darwin', '9ae843fbb7ae6c6eb30137671c8629a80ef53b3a3652eb85b344847ac39f9fcd'],
 };
 const selected = assets[`${process.arch}-${process.platform}`];

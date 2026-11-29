@@ -17,9 +17,9 @@ test('release flow regressions stay in CI and focused tooling checks, outside pr
   assert(!existsSync('.github/workflows/types-release.yml'));
   assert.doesNotMatch(readFileSync('Makefile', 'utf8'), /^check-types-publication:/m);
 });
-test('regular native CI selects the new owning checks on every host', () => {
+test('native CI checks signed transport on Linux and Apple Silicon', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8').split('  native:')[1];
-  assert.match(workflow, /\[ubuntu-24.04, macos-15, macos-15-intel\]/);
+  assert.match(workflow, /\[ubuntu-24.04, macos-15\]/);
   assert.match(workflow, /make install-tools tools-check/);
   assert.match(workflow, /run: make qualify-native-signed/);
   assert.match(workflow, /run: make qualify-caffeine qualify-management-ledger/);
@@ -28,15 +28,22 @@ test('normal Make ignores ambient ICP executable and admits the local pin', t =>
   const directory = mkdtempSync(join(tmpdir(), 'platform-make-wiring-'));
   t.after(() => rmSync(directory, {recursive: true, force: true}));
   const file = join(directory, 'probe.mk');
-  writeFileSync(file, 'qualification-wiring-probe:\n\t@printf "%s\\n" "$(ICP_CLI)" "$(IC_TOOLS)" "$(LOCAL_TOOL_INSTALL_TARGETS)" "$(LOCAL_TOOL_CHECK_TARGETS)"\n');
+  writeFileSync(file, 'qualification-wiring-probe:\n\t@printf "%s\\n" "$(ICP_CLI)" "$(IC_TOOLS)" "$(LOCAL_TOOL_INSTALL_TARGETS)" "$(LOCAL_TOOL_CHECK_TARGETS)" "$(IC_TOOL_PINS)"\n');
   const result = spawnSync('make', ['--no-print-directory', '-f', 'Makefile', '-f', file, 'qualification-wiring-probe', 'ICP_CLI=/untrusted/icp'], {
     encoding: 'utf8', timeout: 10000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(result.stdout.trim().split('\n'), [`${process.cwd()}/.tools/ic/bin/icp`, 'icp', 'install-ic-tools', 'ic-tools-check']);
+  const [binary, tool, install, check, pinsPath] = result.stdout.trimEnd().split('\n');
+  assert.equal(binary, `${process.cwd()}/.tools/ic/bin/icp`);
+  assert.deepEqual([tool, install, check], ['icp', 'install-ic-tools', 'ic-tools-check']);
   const make = readFileSync('Makefile', 'utf8');
   assert.match(make, /qualify-native-signed:.*ic-tools-check/);
   assert.match(make, /qualify-release:.*ic-tools-check/);
+  assert.equal(pinsPath, join(process.cwd(), 'vendor/toko-tooling/ci/ic-tools.tsv'));
+  const pins = readFileSync(pinsPath, 'utf8').split('\n').filter(line => line.startsWith('icp\t'));
+  assert.deepEqual(pins.map(line => line.split('\t').slice(1, 3)), [
+    ['1.9.0', 'linux-x86_64'], ['1.9.0', 'darwin-arm64'],
+  ]);
 });
 
 test('actual protocol graph commands admit Candid only in the native oracle fixture', t => {
@@ -47,7 +54,7 @@ test('actual protocol graph commands admit Candid only in the native oracle fixt
   const override = join(directory, 'override.mk');
   writeFileSync(probe, `require('node:fs').appendFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2))+'\\n');\n`);
   writeFileSync(override, 'qualification-tooling-check:\n\t@true\n');
-  for (const target of ['wasm32-unknown-unknown', 'x86_64-unknown-linux-gnu', 'aarch64-apple-darwin', 'x86_64-apple-darwin']) {
+  for (const target of ['wasm32-unknown-unknown', 'x86_64-unknown-linux-gnu', 'aarch64-apple-darwin']) {
     writeFileSync(log, '');
     const result = spawnSync('make', ['--no-print-directory', '-f', 'Makefile', '-f', override,
       'check-protocol-graphs', `GRAPH_TARGET=${target}`, `PROTOCOL_GRAPH_CHECK=${process.execPath} ${probe}`],
@@ -73,7 +80,7 @@ test('actual protocol graph commands admit Candid only in the native oracle fixt
 test('consolidated native CI retains Types and publication qualification on all hosts', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
   const native = workflow.split('  native:')[1];
-  assert.match(native, /\[ubuntu-24.04, macos-15, macos-15-intel\]/);
+  assert.match(native, /\[ubuntu-24.04, macos-15\]/);
   const makeTargets = new Set();
   for (const line of native.split('\n')) {
     const command = line.trim().match(/^(?:run:\s+)?make\s+([^#]+)/);

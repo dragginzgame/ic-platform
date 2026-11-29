@@ -51,7 +51,7 @@ selects Types through the same receipt/registry/archive admission as every other
 group, requiring an explicit complete `RELEASE_RECEIPT`. The supported publisher
 is `make publish RELEASE_GROUP=types PACKAGE=ic-platform-types RELEASE_RECEIPT=…`.
 
-Main CI runs `check-release-evidence` on Linux and both macOS architectures,
+Main CI runs `check-release-evidence` on Linux x86-64 and Apple Silicon,
 retaining admission refusal coverage without a duplicate Types workflow or
 `check-types-publication` alias. Affected tooling changes run the same target.
 The regression target is

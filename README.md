@@ -63,7 +63,7 @@ Local handle termination does not establish remote rollback or cancellation.
 The supported upgrade workflow is **stop → wait for Stopped → upgrade → start**.
 Callbacks drain before installation; suspended futures and callback IDs remain
 heap-local. Runtime adds no live-call reconstruction or automatic retry.
-Use ICP CLI (`icp`) exclusively; see the [operator workflow](docs/development.md#canister-upgrades).
+Use the checkout-local ICP CLI 1.9.0. See the [operator workflow](docs/development.md#canister-upgrades).
 
 ## Consumer and legacy comparison evidence
 
@@ -95,10 +95,10 @@ contribution analysis remains deferred. Required correctness checks stay intact.
 
 ## Development and delivery
 
-Rust 1.100.0 and Toko Tooling 0.46.9 are selected by the repository. Run
-`make install-tools tools-check` for admitted tools, including checkout-local
-ICP CLI 1.7.0. Regular native CI includes signed/anonymous installed transport
-and Blob native/Wasm codecs on Linux and both macOS architectures. Configured
+Rust 1.100.0 and Toko Tooling 0.47.0 are selected by the repository. Run
+`make install-tools tools-check` for admitted tools. Linux x86-64 and Apple Silicon
+run the installed transport checks with ICP CLI 1.9.0. Both hosts also run the Blob native/Wasm
+codec checks. Configured
 coverage is not a claim that the latest hosted run passed.
 
 The source-bound qualification plan, clean-source receipt, packaged/archive

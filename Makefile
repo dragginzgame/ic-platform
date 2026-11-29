@@ -64,6 +64,7 @@ help:
 	  'qualify-runtime-awaited  Execute first-poll and callback custody in the Wasm host' \
 	  'qualify-runtime-guard  Check exact guard versions and mixed-executor refusal' \
 	  'qualify-runtime-exports  Build and execute explicit generated IC update exports' \
+	  'install-ic-tools / ic-tools-check  Install or verify the pinned checkout-local ICP CLI' \
 	  'install-runtime-server / runtime-server-check  Prepare or verify Testkit PocketIC' \
 	  'qualify-runtime-installed  Execute installed calls, rollback and drained upgrades' \
 	  'qualify-runtime-timer  Execute timer roots, trap cleanup and version observations' \

@@ -11,7 +11,7 @@ and current versions belong in Cargo metadata and the group ledgers. Keep
 qualification packages private and outside product release groups.
 
 This repository adopts the installed [Toko Tooling engineering baseline](TOKO-TOOLING.md)
-from published Toko Tooling 0.46.9 and its revision-bound specialist rules. Cargo.lock and
+from published Toko Tooling 0.47.0 and its revision-bound specialist rules. Cargo.lock and
 `.toko-tooling.snapshot` bind the selection and installed bytes. Keep managed
 files intact; use the supported installer for updates. [Development commands](docs/development.md)
 describe the local Make interface and focused checks.
@@ -31,8 +31,10 @@ allowance or non-IC unsafe code is authorized; see the
 No common-policy exception is selected. Tool installation alone
 does not establish product or native-host qualification.
 
-- Use ICP CLI (`icp`) exclusively for canister operations. Never invoke `dfx`
-  or introduce commands, wrappers or fallbacks that use it.
+- Use the checkout-local ICP CLI 1.9.0 (`.tools/ic/bin/icp`) for canister
+  operations. `make install-ic-tools ic-tools-check` installs and verifies the
+  pin from the Toko Tooling snapshot. Never invoke `dfx` or fall back to an
+  ambient executable for repository tooling.
 - This checkout is the current Platform implementation. Sibling source remains
   read-only unless separately authorized; historical source identities belong in
   the design and qualification records, not a self-referencing sibling path.

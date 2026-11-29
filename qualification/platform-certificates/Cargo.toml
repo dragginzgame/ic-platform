@@ -54,6 +54,7 @@ native-signed = [
     "dep:base64",
     "dep:ed25519-dalek",
     "dep:ic-host-process",
+    "dep:semver",
     "dep:serde_json",
     "dep:tempfile",
     "dep:ic-platform-protocol",
@@ -80,6 +81,7 @@ ic-host-process = { workspace = true, optional = true }
 ic-platform-protocol = { workspace = true, optional = true, features = ["management"] }
 ic-testkit.workspace = true
 k256 = { workspace = true, optional = true }
+semver = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 tempfile = { workspace = true, optional = true }
 tokio.workspace = true

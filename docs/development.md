@@ -47,19 +47,22 @@ or add a pre-upgrade guard. This follows the
 [IC upgrade contract](https://docs.internetcomputer.org/references/ic-interface-spec/management-canister/).
 
 Preview the operator workflow with an explicitly selected network, identity,
-canister principal and already-built, uncompressed Wasm artifact:
+canister principal and already-built, uncompressed Wasm artifact. Set
+`PLATFORM_CHECKOUT` to the absolute path of this checkout.
 
 ```sh
-node scripts/upgrade-canister.mjs \
+node "$PLATFORM_CHECKOUT/scripts/upgrade-canister.mjs" \
   --network "$NETWORK" --identity "$IDENTITY" \
   --canister "$CANISTER_ID" --wasm "$WASM_FILE"
 ```
 
 The preview prints the target, SHA-256 and stages without invoking icp. Add
 `--execute` to carry out that exact workflow. Run from the consuming deployment
-project if its network configuration is required. The operator supplies icp and
-controller credentials; this repository has no deployment target or identity
-configured. No live deployment was performed to validate the wrapper.
+project if its network configuration is required. The wrapper selects
+`.tools/ic/bin/icp` from this checkout and checks its version before
+the first canister operation. Run `make install-ic-tools ic-tools-check` here to
+install and verify it. The operator supplies controller credentials and the
+consuming project's deployment configuration.
 
 Optional `--argument-file "$HEX_FILE"` supplies raw upgrade argument bytes as
 hexadecimal (for example `4449444c0000` for Candid's empty argument sequence).
@@ -83,12 +86,13 @@ An application-specific health check remains the operator's responsibility.
 | Start failure | The upgrade may already have committed. Inspect status and module hash; do not blindly repeat installation. |
 | Running confirmed | The lifecycle workflow completed; perform the application's health check. |
 
-For inspection and deliberate recovery, use the same explicit identity/network:
+For manual inspection and recovery, use the same explicit identity and network.
 
 ```sh
-icp canister status "$CANISTER_ID" --identity "$IDENTITY" --network "$NETWORK" --json
+ICP_CLI="$PLATFORM_CHECKOUT/.tools/ic/bin/icp"
+"$ICP_CLI" canister status "$CANISTER_ID" --identity "$IDENTITY" --network "$NETWORK" --json
 # Only after assessing the current module and state:
-icp canister start "$CANISTER_ID" --identity "$IDENTITY" --network "$NETWORK"
+"$ICP_CLI" canister start "$CANISTER_ID" --identity "$IDENTITY" --network "$NETWORK"
 ```
 
 A local timeout does not cancel an on-chain operation. The wrapper does not
@@ -97,9 +101,9 @@ single deployment owner: a separate controller could otherwise start or change
 the canister between checks. Keep the selected artifact immutable during use.
 
 Use ICP CLI exclusively for canister operations. The wrapper uses its JSON status
-output, requiring the selected principal and a full management status; public-only
-fallback output fails closed. The command interface was checked against installed
-ICP CLI 1.6.0 help and [its status implementation](https://github.com/dfinity/icp-cli/blob/v1.6.0/crates/icp-cli/src/commands/canister/status.rs).
+output, requiring the selected principal and a full management status. Public-only
+fallback output fails closed. The command interface uses ICP CLI 1.9.0 or newer.
+[ICP CLI 1.9.0 release](https://github.com/dfinity/icp-cli/releases/tag/v1.9.0)
 Select a configured network name; URL/root-key selection is outside this wrapper.
 `make check-upgrade-tooling` checks command sequencing and failure handling with
 a fake executable; `make qualify-runtime-installed` separately exercises real
@@ -108,7 +112,7 @@ IC stop/drain/upgrade/start semantics through PocketIC. CI runs both.
 ## Setup and dependencies
 
 Use Rust 1.100.0 with rustfmt, Clippy and `wasm32-unknown-unknown`, as selected in
-`rust-toolchain.toml`. Toko Tooling 0.46.9 is selected exactly by Cargo and installed via
+`rust-toolchain.toml`. Toko Tooling 0.47.0 is selected exactly by Cargo and installed via
 its authenticated exporter. Root company files and `vendor/toko-tooling/` are
 managed; consumer commands live in the root Makefile.
 
@@ -134,16 +138,18 @@ locked `crc32fast` 1.5.5 archive and extracted source withheld from that cache,
 The same target with ordinary Cargo settings retrieved 1.5.5 and passed its
 native and Wasm checks. Both runs used the same workspace lock.
 
-Linux x86-64 and macOS ARM64/x86-64 are the intended development hosts. The initial focused suite passed on all three in
+Linux x86-64 and Apple Silicon are the intended development hosts. The initial focused suite passed on all three in
 [hosted run 43717278830](https://github.com/dragginzgame/ic-platform/actions/runs/43717278830)
 for source `08c72219ad6f261067c00eece9c8c71852e6b561`.
 
-Setup also installs and admits ICP CLI 1.7.0 from Toko Tooling's pinned tool catalog.
+On Linux x86-64 and Apple Silicon, the shared Toko Tooling installer selects
+ICP CLI 1.9.0 from its checksum-pinned catalog. The upgrade wrapper requires
+stable ICP CLI 1.9.0 or newer.
 `make qualify-native-signed` and `make qualify-release` check that tool before
 running; Make selects this checkout's `.tools/ic/bin/icp` through `ICP_CLI`.
 An ambient PATH executable or sibling checkout is not needed. Regular native CI
-runs the signed/anonymous installed journey and the native/Wasm Blob codec
-targets (`qualify-caffeine qualify-management-ledger`) on all three hosts.
+runs the signed/anonymous installed journey on Linux x86-64 and Apple Silicon.
+Both hosts run the Blob codec targets (`qualify-caffeine qualify-management-ledger`).
 
 Release qualification prepares a fresh isolated RustSec database online with
 Toko Tooling's `prepare-rustsec-db.sh`, then audits both root and qualification lockfiles
@@ -155,9 +161,8 @@ Publication requires unchanged evidence and an observation no older than 24 hour
 Expired evidence requires fresh qualification. `make check-release-evidence`
 checks the receipt refusal cases and local tool/CI wiring.
 
-The initial [CI workflow](../.github/workflows/ci.yml) selects Ubuntu 24.04
-x86-64, macOS 15 ARM64 and macOS 15 Intel. These are the intended native
-qualification hosts, covered by the initial run above. Setup requires Bash,
+The [CI workflow](../.github/workflows/ci.yml) selects Ubuntu 24.04
+x86-64 and macOS 15 ARM64 for native qualification. Setup requires Bash,
 GNU Make, Git, Perl/core modules, curl, tar and SHA-256 utilities, plus Rustup and
 native compiler/linker prerequisites supplied by the hosted images. Toko Tooling installs
 the selected jq/yq and other host tools before its toolchain-file preparer reads
@@ -171,7 +176,7 @@ packages. A dash means the package has no release group. Use Cargo's
 
 ```sh
 # Networked, deliberate lockfile update; optional package/version selection:
-make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.46.9
+make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.0
 ```
 
 Without selectors, `deps-update` updates all dependencies within the declared
@@ -588,7 +593,7 @@ Types may be publishable is replaced by exact package/group admission.
 
 Run `make check-release-evidence` when changing collector/admission scripts,
 audit policy, release catalogs, Make wiring, group policy or workflow integration.
-Main CI runs that shared refusal coverage on Linux and both macOS architectures.
+Main CI runs that shared refusal coverage on Linux x86-64 and Apple Silicon.
 Neither release catalog selects those regression fixtures: `qualify-release`
 still performs fresh real audits of both locks and validates their evidence;
 `publish` still performs fresh receipt/source/group/tag/registry/archive admission.
