@@ -7,9 +7,14 @@ Explicit frozen comparisons, including `published-platform` and historical
 consumer fixtures, retain their selected exact versions. The pinned PocketIC
 binary admission below is independent of these Cargo requirements.
 
-Qualification selects published Testkit 0.107.4 (archive SHA-256
+Qualification selects published Testkit 0.111.0 (archive SHA-256
+`5ff89efd9284a1408db549e53ae1068c5dbc6a79f753d953ea20c670508f6176`),
+with defaults disabled. The Auth and Storage fixture manifests also select the
+0.111 line. The PocketIC client and admitted server both remain at 16.1.0.
+
+The initial change to upstream PocketIC selected Testkit 0.107.4 (archive SHA-256
 `8629db43fa7a3e3655184c6173a5ccdecf67a87d29f0c929228bec7f8a1c392b`).
-Its upstream PocketIC 16.1.0 client replaces the removed `pic` helpers. Fixtures
+That adoption replaced the `pic` helpers. Fixtures
 explicitly connect to `POCKET_IC_SERVER_URL`, use a 30-second request deadline,
 and delete their instances after successful execution. Auth's pinned fixture has
 a retained ordinary `qualification/auth-runtime/testkit.patch`; no sibling is edited.

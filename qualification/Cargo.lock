@@ -1188,9 +1188,9 @@ dependencies = [
 
 [[package]]
 name = "ic-testkit"
-version = "0.110.6"
+version = "0.111.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "28d177dc996b7c6291506e41e3a648e1e517e445e8d9ec693a4968a97a3786c8"
+checksum = "5ff89efd9284a1408db549e53ae1068c5dbc6a79f753d953ea20c670508f6176"
 dependencies = [
  "pocket-ic",
 ]

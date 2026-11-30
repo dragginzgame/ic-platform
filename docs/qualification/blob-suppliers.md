@@ -45,8 +45,8 @@ Cashier errors with reserved projections validate and discard their payloads und
 those same budgets; unknown selected variants refuse. Signed balances and natural
 targets use maintained upstream magnitude storage.
 
-The actual enrollment caller at the pinned Blob revision wraps the top-up record
-in an **outer option**. `encode_top_up(Option<&TopUpArgs>, limit)` preserves that
+Blob's enrollment caller wraps the top-up record in an **outer option**.
+`encode_top_up(Option<&TopUpArgs>, limit)` preserves that
 form and both inner options. `TopUpArgs::encode` separately emits the bare record
 specified in the issue. No reply decoder or settlement meaning is invented for
 an enrollment attempt. Blob still checks 32-byte roots, root counts, canonical
@@ -82,24 +82,30 @@ in qualification. No unsafe code or cryptographic implementation is introduced.
   HTTP lost-response/429/503/redirect/oversize tests; installed direct/delegated
   signed update/recovery, signed query, module hash and effective-routed management
   status on the authenticated local PocketIC server. Strict Clippy and Rustdoc.
-- `make qualify-blob-suppliers`: pinned Blob source
-  `31dd236814879afd2fd0faf0851e6b46184476ac`, materialized under `target/` only.
-  Durable adapters in `qualification/blob-supplier/` migrate the actual signed
-  caller and callback/enrollment probes without sibling writes. The real signed
-  application/uploader journey retains authority, lost-reply and final-release
-  assertions. Two callback-core journeys retain acknowledgements, no-write
-  malformed/over-budget refusal and no settlement inference. Four enrollment
-  journeys retain one-attempt custody, revocation, held/late replies, opaque
-  malformed/oversized observations, same-format stop/upgrade/start and refusal of
-  incompatible/foreign persisted state. The selected native test graph rejects
-  old Agent/Platform fallback. `target/blob-supplier/verified.json` binds source,
-  adapter, lock and artifact hashes after all checks pass.
 
-The Blob source snapshot and retained tests remain under its Toko Studios Network
-Licence v1.0. They are disposable consumer qualification inputs, not copied product
-implementations. New synthetic reply fixtures use native WAT only. Native Testkit
-held fixtures retain their registry Types/Protocol behind an explicit simulator
-identity conversion; those are not public product type crossings.
+## Current integration coverage
+
+[Platform #47](https://github.com/dragginzgame/ic-platform/issues/47) moves the
+installed consumer cases to Blob's current integration entrypoints. Platform's
+release catalog and CI run both supplier checks above directly. Blob runs its
+own suites against its locked registry packages.
+
+| Behavior | Supplier checks in Platform | Installed checks in Blob |
+| --- | --- | --- |
+| Signed calls and original-request recovery | `make qualify-native-signed` verifies byte custody, authenticated status, rejection boundaries and lost-response behavior. | `make test-signed` verifies uploader authority, repeated registration, retained request recovery and final release. |
+| Callback inputs and replies | `make qualify-caffeine` verifies field shapes, acknowledgements, malformed values and byte/work limits. | `make test-callbacks` verifies retention and acknowledgement, refusal without writes, and separation of callback observations from settlement. |
+| Enrollment | `make qualify-caffeine` verifies the outer option, its inner options and exact top-up bytes. | `make test-enrollment` verifies one-attempt custody, revocation, held and late replies, malformed, oversized or rejected observations, and upgrade and persistence handling. |
+
+On 30 November 2026, the unchanged archive of Blob commit
+`f4a71eb89233c89cebdd46d35dd74719c54adab1` passed one installed signed test,
+seven installed callback tests and four installed enrollment tests on Linux
+x86-64. Blob used locked registry Platform 0.35.1, Protocol 0.3.11, Types
+0.21.6 and Runtime 0.23.29. The separately selected browser test was ignored.
+Platform's native signed and Caffeine checks passed on the same host.
+
+The previous witness used Blob revision `31dd236814879afd2fd0faf0851e6b46184476ac`
+and recorded source, adapter, lock and artifact hashes in
+`target/blob-supplier/verified.json`. That witness is historical.
 
 ## Gates at the initial supplier qualification
 

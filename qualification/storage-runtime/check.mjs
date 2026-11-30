@@ -20,7 +20,7 @@ for (const name of ['Cargo.toml','qualification/Cargo.toml']) {
   const path = `${destination}/${name}`;
   writeFileSync(path, readFileSync(path, 'utf8')
     .replace('ic-host-artifacts = "0.80.1"', 'ic-host-artifacts = "0.80.3"')
-    .replace('ic-testkit = "0.106.0"', 'ic-testkit = "0.110.0"'));
+    .replace('ic-testkit = "0.106.0"', 'ic-testkit = "0.111.0"'));
   adoptTooling(path);
 }
 const base=['--manifest-path','qualification/Cargo.toml','--target','wasm32-unknown-unknown'];

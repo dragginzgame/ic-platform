@@ -29,7 +29,6 @@
     "qualify-registry-codecs",
     "qualify-query-hard-cut",
     "qualify-caffeine",
-    "qualify-blob-suppliers",
     "qualify-management-ledger",
     "qualify-sns-neurons"
   ],
@@ -61,7 +60,6 @@
     "qualify-platform-crypto",
     "qualify-auth-crypto",
     "qualify-native-read",
-    "qualify-native-signed",
-    "qualify-blob-suppliers"
+    "qualify-native-signed"
   ]
 }

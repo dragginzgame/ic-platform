@@ -554,10 +554,6 @@ qualify-native-signed: test-native ic-tools-check
 	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features native-signed-secp256k1 --bin native-signed-installed
 	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features native-signed --bin native-anonymous-installed
 
-.PHONY: qualify-blob-suppliers
-qualify-blob-suppliers: qualification-tooling-check
-	node qualification/blob-supplier/run.mjs
-
 .PHONY: qualify-management-ledger
 qualify-management-ledger: qualification-tooling-check
 	cargo clippy --locked -p ic-platform-protocol --no-default-features --features ledger --all-targets -- -D warnings

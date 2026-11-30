@@ -134,14 +134,13 @@ the caller-selected Account using a bounded wait and returns a checked e8s
 amount. Toko owns account selection, FundsManage authorization before and after
 the await, and application error mapping.
 
-Fresh crates.io inspection on 17 November 2026 still selects Agent 0.49.3 as
-latest, with nonoptional elliptic-curve 0.13, k256 0.13.4 and p256 0.13.2 paths.
-The [current advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html) still
-requires crypto-bigint >=0.7.6. Disabling Agent default features does not remove
-those paths. [Issue #4](https://github.com/dragginzgame/ic-platform/issues/4)
-therefore remains an admission blocker; no Agent dependency, incompatible
-override, fork or exemption was added. The published Protocol codecs are independent of this retained Agent obligation
-and introduce neither Agent nor Runtime.
+The 30 November 2026 crates.io review found Agent 0.50.0 on elliptic-curve,
+K256 and P256 0.14. Elliptic-curve 0.14.3 requires `crypto-bigint ^0.7.8`,
+above the advisory's patched floor of 0.7.6. The separate public derivation
+supplier `ic-secp256k1` 0.3.0 still requires `k256 ^0.13.4`.
+Platform and its current consumers omit these dependencies. The remaining
+selection is in legacy `ic-crates`. [Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
+[RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
 Actual Canic installed/native consumer qualification remains required.
 
 ## Canister-signature consumer
@@ -304,8 +303,8 @@ The crypto/Agent retained obligation was rechecked on 2026-11-16 against
 range remains `crypto-bigint >=0.7.6`. Platform 0.34.4's published primitive addition
 now selects K256 0.14.0 and crypto-bigint 0.7.11 with an explicit compatible
 security floor. See the [Auth primitive evidence](qualification/auth-crypto.md).
-Agent/derivation #4 remains unresolved; neither a corrected direct ECDSA graph
-nor the absence of Agent from this product graph qualifies those consumer paths.
+The later hard cut covered Platform's supplier obligation. The remaining older
+selection belongs to legacy `ic-crates`. [Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
 
 
 ## Storage stable collection types
@@ -370,6 +369,9 @@ to Protocol. Explicit Ed25519 signing/original recovery and selected bounded
 Caffeine codecs are implemented with independent and installed qualification.
 Full CLI custody/management migration remains separate. See the
 [contracts, evidence and remaining gates](qualification/blob-suppliers.md).
+Platform tests the current native transport and Caffeine codecs in its release
+gate. Blob owns installed uploader, callback and enrollment tests against its
+locked Platform dependencies. [Qualification ownership](qualification/blob-suppliers.md#current-integration-coverage)
 
 The selected [management/ledger supplier](qualification/management-ledger.md) now
 supplies the published Platform #20 contract, including provisional/ledger creation, controller

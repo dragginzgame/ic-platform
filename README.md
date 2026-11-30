@@ -80,9 +80,9 @@ Blob reports actual adoption of the selected codecs and signed transport.
 Canic also records local adoption and installed anonymous deployment/recovery/upgrade
 acceptance, closing [#25](https://github.com/dragginzgame/ic-platform/issues/25).
 Its retained runs do not establish delivery or qualify subsequent working-tree changes.
-The old Agent identity/derivation crypto obligation remains tracked in
-[#27](https://github.com/dragginzgame/ic-platform/issues/27). An audited current
-Platform graph does not qualify those retained external paths.
+The Platform hard cut removed the Agent and derivation dependencies from the
+current graph. The remaining older selection belongs to legacy `ic-crates`.
+[Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
 
 The source-review baseline is legacy commit
 `c24e3a59583eabcf5b6bb87987269c13a209a51f`. Historical
