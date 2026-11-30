@@ -5,6 +5,26 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Protocol 0.3.12 and Runtime 0.23.30
+
+Published the bounded management Candid codecs and opt-in Runtime adapter for
+threshold Ed25519 from `d0f9734d30ebfbfd2c884a3f96e122141c77a99d`.
+All 59 Linux release targets passed. An installed PocketIC witness verified
+key derivation, fee-cap refusal, signature verification and unknown-key refusal.
+Fresh audits of both lockfiles passed with `curve25519-dalek` 5.1.0.
+[RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0620.html)
+
+Each published archive matched the local package, registry checksum, tag
+and VCS package path. [Protocol tag](https://github.com/dragginzgame/ic-platform/tree/protocol-v0.3.12) ·
+[Runtime tag](https://github.com/dragginzgame/ic-platform/tree/runtime-v0.23.30)
+
+| Package | Registry SHA-256 |
+|---|---|
+| ic-platform-protocol | `ec713e7bafd9a9ab2dd100922599f8b8eac8ab47d8098274b8541a36e7015638` |
+| ic-platform-runtime-guard | `fe64b5c78c4625e8a173c63ead773e9fac6bce17195acbd1f5e59764b1144de0` |
+| ic-platform-macros | `0b70ad385f50365a66eaa529d7b475e226c0705c7dbe82f196222d9ab8784a5c` |
+| ic-platform-runtime | `9aa06937f4b0335e35e4d0142b5964df3bc1afaafa6507990ea890f8876b5ece` |
+
 ## Runtime 0.23.29
 
 Published the opt-in ICP ledger balance client from
