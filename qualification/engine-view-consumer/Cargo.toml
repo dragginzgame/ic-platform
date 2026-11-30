@@ -20,6 +20,7 @@ ignored = ["toko-tooling"]
 category = "tests"
 
 [features]
+schnorr = ["ic-platform-protocol/management"]
 sns-neurons = ["ic-platform-protocol/sns-neurons", "ic-platform-protocol/ledger"]
 ledger = ["ic-platform-protocol/ledger"]
 caffeine = ["ic-platform-protocol/caffeine"]

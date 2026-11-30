@@ -216,6 +216,8 @@ unsafe extern "C" {
     fn canister_liquid_cycle_balance128(dst: u32);
     #[link_name = "cost_create_canister"]
     fn create_cost(dst: u32);
+    #[link_name = "cost_sign_with_schnorr"]
+    fn schnorr_cost(name: u32, length: u32, algorithm: u32, dst: u32) -> u32;
     fn msg_cycles_available128(dst: u32);
     fn msg_cycles_accept128(high: u64, low: u64, dst: u32);
     fn cycles_burn128(high: u64, low: u64, dst: u32);
@@ -323,6 +325,31 @@ pub fn cost_create_canister() -> u128 {
     unsafe { create_cost(bytes.as_mut_ptr() as u32) }
 
     u128::from_le_bytes(bytes)
+}
+
+/// Quote the IC signing fee for the named Ed25519 key.
+/// # Errors
+/// Returns the IC status code for an unavailable or unsupported key.
+#[expect(
+    unsafe_code,
+    reason = "Synchronous IC0 quote borrows the UTF-8 key name and writes sixteen initialized bytes"
+)]
+pub fn cost_sign_ed25519(name: &str) -> Result<u128, u32> {
+    let mut bytes = [0; 16];
+    // SAFETY: Both buffers are valid for this synchronous wasm32 call.
+    let status = unsafe {
+        schnorr_cost(
+            name.as_ptr() as u32,
+            name.len() as u32,
+            1,
+            bytes.as_mut_ptr() as u32,
+        )
+    };
+    if status == 0 {
+        Ok(u128::from_le_bytes(bytes))
+    } else {
+        Err(status)
+    }
 }
 
 /// Returns the cycles still available to accept from the current message.

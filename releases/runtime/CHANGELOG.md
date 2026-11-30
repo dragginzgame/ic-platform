@@ -4,6 +4,14 @@ Release group: `runtime`. Covered packages: `ic-platform-runtime` and, from
 0.23.3, `ic-platform-runtime-guard` and `ic-platform-macros`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.23.30] - 2026-11-30
+
+### ➕ Added
+
+- Add an opt-in `schnorr` adapter for caller-scoped Ed25519 public keys and
+  signatures. The adapter checks the IC fee quote against the caller's cap,
+  submits once and preserves typed rejection and uncertainty. [Canic #156 — Mount browser credential issuance on an existing Root-managed service](https://github.com/dragginzgame/canic/issues/156)
+
 ## [0.23.29] - 2026-11-28
 
 ### ➕ Added

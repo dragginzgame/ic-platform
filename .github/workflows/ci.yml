@@ -114,6 +114,8 @@ jobs:
         run: make qualify-native-signed
       - name: Check bounded Blob codecs on native and Wasm
         run: make qualify-caffeine qualify-management-ledger
+      - name: Check threshold Ed25519 codecs and Runtime adapter
+        run: make qualify-schnorr
       - name: Qualify public consumer and heap behavior
         run: make qualify-engine-response profile-engine-response
       - name: Check Registry settings projection

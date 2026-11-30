@@ -1,5 +1,12 @@
 # Protocol changelog
 
+## [0.3.12] - 2026-11-30
+
+### ➕ Added
+
+- Add bounded management Candid codecs for Ed25519 public key derivation and
+  threshold signatures. [Canic #156 — Mount browser credential issuance on an existing Root-managed service](https://github.com/dragginzgame/canic/issues/156)
+
 ## [0.3.11] - 2026-11-26
 
 ### ➕ Added

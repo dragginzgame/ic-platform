@@ -35,6 +35,8 @@ pub mod executor;
 pub mod icp_ledger;
 #[cfg(feature = "raw-rand")]
 pub mod raw_rand;
+#[cfg(feature = "schnorr")]
+pub mod schnorr;
 /// Execution observations used in endpoint signatures on a native build.
 #[cfg(all(feature = "call-ic0", not(target_arch = "wasm32"), not(test)))]
 pub mod executor {

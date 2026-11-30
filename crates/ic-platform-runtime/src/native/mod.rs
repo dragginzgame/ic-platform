@@ -110,6 +110,14 @@ pub mod raw {
         requires_canister()
     }
 
+    /// # Errors
+    /// Only a replicated IC execution context can quote a signing fee.
+    /// # Panics
+    /// Native processes have no subnet fee schedule.
+    pub fn cost_sign_ed25519(_name: &str) -> Result<u128, u32> {
+        requires_canister()
+    }
+
     /// # Panics
     /// A native process has no incoming IC cycles.
     #[must_use]

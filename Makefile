@@ -554,6 +554,14 @@ qualify-native-signed: test-native ic-tools-check
 	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features native-signed-secp256k1 --bin native-signed-installed
 	node qualification/server.mjs run cargo run --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features native-signed --bin native-anonymous-installed
 
+.PHONY: qualify-schnorr
+qualify-schnorr: qualification-tooling-check
+	cargo clippy --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features schnorr --test schnorr -- -D warnings
+	cargo test --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features schnorr --test schnorr
+	cargo clippy --locked -p ic-platform-runtime --features schnorr --all-targets -- -D warnings
+	cargo clippy --locked -p ic-platform-runtime --features schnorr --target wasm32-unknown-unknown -- -D warnings
+	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p ic-platform-runtime --features schnorr --no-deps
+
 .PHONY: qualify-management-ledger
 qualify-management-ledger: qualification-tooling-check
 	cargo clippy --locked -p ic-platform-protocol --no-default-features --features ledger --all-targets -- -D warnings

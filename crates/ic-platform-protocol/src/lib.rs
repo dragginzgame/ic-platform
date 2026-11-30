@@ -38,5 +38,7 @@ pub mod raw_rand;
 pub mod registry;
 #[cfg(feature = "registry-settings")]
 pub mod registry_settings;
+#[cfg(feature = "management")]
+pub mod schnorr;
 #[cfg(feature = "sns-neurons")]
 pub mod sns;

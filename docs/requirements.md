@@ -408,3 +408,12 @@ selected codecs; [#24](https://github.com/dragginzgame/ic-platform/issues/24)
 retains the closure evidence. Canic adoption of anonymous transport remains a
 separate consumer gate; its recorded local adoption and installed journey now
 close #25 without claiming downstream delivery.
+## Canic browser credential signing
+
+Canic requires caller-scoped threshold Ed25519 public keys and signatures.
+Protocol owns the bounded external Candid frames. Runtime owns the IC fee quote,
+one bounded management call, and typed refusal and uncertainty. Canic owns the
+key generation and retained public binding, fee ceiling, callback admission and
+recovery. The installed consumer qualification ran on a local application subnet
+with a signing subnet. `make qualify-schnorr` exercises the supplier codecs
+and checks the Runtime adapter for native and Wasm. [Canic #156](https://github.com/dragginzgame/canic/issues/156)

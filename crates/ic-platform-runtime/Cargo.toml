@@ -1,6 +1,6 @@
 [package]
 name = "ic-platform-runtime"
-version = "0.23.29"
+version = "0.23.30"
 description = "Explicit call ownership for the IC Platform replacement"
 edition.workspace = true
 rust-version.workspace = true
@@ -17,6 +17,12 @@ ignored = ["toko-tooling"]
 default = []
 system-raw = []
 raw-rand = ["call-ic0", "dep:ic-platform-protocol", "ic-platform-protocol/raw-rand"]
+schnorr = [
+    "call-ic0",
+    "system-raw",
+    "dep:ic-platform-protocol",
+    "ic-platform-protocol/management",
+]
 icp-ledger = ["call-ic0", "dep:ic-platform-protocol", "ic-platform-protocol/ledger"]
 call = ["dep:ic-platform-types"]
 call-ic0 = ["call", "dep:ic-platform-runtime-guard"]

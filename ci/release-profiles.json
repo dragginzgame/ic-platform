@@ -24,6 +24,7 @@
     "qualify-marketplace-wasm",
     "qualify-http-request",
     "qualify-raw-rand",
+    "qualify-schnorr",
     "qualify-management-chunks",
     "qualify-management-snapshots",
     "qualify-registry-codecs",

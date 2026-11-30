@@ -1130,7 +1130,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-macros"
-version = "0.23.29"
+version = "0.23.30"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1139,7 +1139,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-protocol"
-version = "0.3.11"
+version = "0.3.12"
 dependencies = [
  "crc32fast",
  "ic-platform-types 0.21.6",
@@ -1150,7 +1150,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.29"
+version = "0.23.30"
 dependencies = [
  "ic-platform-macros",
  "ic-platform-protocol",
@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime-guard"
-version = "0.23.29"
+version = "0.23.30"
 
 [[package]]
 name = "ic-platform-types"
