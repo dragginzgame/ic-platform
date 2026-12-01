@@ -40,12 +40,9 @@ permissions or codec dependency. Upgrades remain stop → Stopped → upgrade �
   initialized copy destinations, 0/29/30-byte identities, absence without size/copy,
   oversized certificate refusal before copy, exact reply bytes and lifecycle
   imports. Pre-upgrade performs no argument observation and no lifecycle replies.
-- `make qualify-auth-runtime`: archive Auth commit
-  `b78991e9833320692921bf766e51ad361c9c8c4d` into ignored `target/auth-runtime/`;
-  adapt its actual issuer/browser/receiver/enrollment endpoints to explicit Runtime
-  codecs and errors; build owned Wasm through Auth's existing Build harness;
-  execute its five existing installed tests without weakening assertions.
-  All five pass: issuer/root rollback, authenticated completed credentials,
+- The historical adapted Auth fixture at
+  `b78991e9833320692921bf766e51ad361c9c8c4d` used Auth's Build harness.
+  All five installed tests passed, covering issuer/root rollback, authenticated completed credentials,
   actual-time revocation and upgrade loss, receiver/application rollback,
   callback-bound enrollment/revocation, and refusal to reconstruct lost authority.
 
@@ -56,13 +53,11 @@ Types 0.21.1 source. Legacy Platform 0.33.7 remains a crypto supplier/oracle wit
 its own internal Types 0.20.4; explicit byte comparisons/construction bridge that
 legacy verification boundary. It contributes no second Runtime executor.
 
-## Limits and reproduction
+## Current qualification
 
-Run from this repository with the pinned Auth commit available in `../ic-auth`
-(or set `AUTH_SOURCE`). `make qualify-auth-runtime` checks the installed simulator
-and uses the pinned local binary. Dependencies must already be cached for offline
-Cargo. The isolated adaptation and source pin are reviewable in
-`qualification/auth-runtime/prepare.mjs`; the sibling is read-only.
+The current `make qualify-auth-runtime` exercises
+[unchanged Auth callers](auth-crypto.md#current-auth-callers) with the local
+candidate. The original run described above retained the older crypto supplier.
 
 This proves Auth's Runtime execution requirements with its retained crypto
 supplier. It does not prove replacement of that supplier, full Platform migration,

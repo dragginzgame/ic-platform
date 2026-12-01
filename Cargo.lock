@@ -464,7 +464,7 @@ dependencies = [
  "curve25519-dalek",
  "ed25519",
  "serde",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "signature",
  "subtle",
  "zeroize",
@@ -779,7 +779,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform"
-version = "0.35.1"
+version = "0.35.2"
 dependencies = [
  "crypto-bigint",
  "curve25519-dalek",
@@ -794,7 +794,7 @@ dependencies = [
  "serde",
  "serde_bytes",
  "serde_cbor",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "spki",
  "thiserror 2.0.21",
  "toko-tooling",
@@ -818,7 +818,7 @@ dependencies = [
  "ic-platform-types",
  "num-bigint 0.5.1",
  "serde",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "toko-tooling",
 ]
 
@@ -849,7 +849,7 @@ dependencies = [
  "serde_bytes",
  "serde_json",
  "serde_test",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "thiserror 2.0.21",
  "toko-tooling",
 ]
@@ -1108,7 +1108,7 @@ dependencies = [
  "ecdsa",
  "elliptic-curve",
  "primeorder",
- "sha2 0.11.2",
+ "sha2 0.11.3",
  "wnaf",
 ]
 
@@ -1758,9 +1758,9 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.11.2"
+version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b0e5c7d67bc53f435386b2130fdc900488c5703770f6d8a4633060e34288a27"
+checksum = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"
 dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
@@ -1980,9 +1980,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.47.0"
+version = "0.47.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acd5426e8fe16b4e8c36ae3134a807f29d2b6a245ef06bae1b4efb39a3a7149a"
+checksum = "1d615d80abcb92b5221580b1d51736505b05c51c13efafaaaf2e0922bfc0eae1"
 
 [[package]]
 name = "tower"

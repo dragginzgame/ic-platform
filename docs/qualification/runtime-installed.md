@@ -574,8 +574,8 @@ the receiver's `control` handler awaits `enrollment::refresh`. The mutable
 state borrow ends before the bounded call, the request bytes move into the call,
 and no application-defined destructor or lock guard spans that suspension.
 The injected metadata and entry traps execute in the resumed handler.
-The [Auth fixture preparation](../../qualification/auth-runtime/prepare.mjs)
-identifies the source revision and adapter.
+The [current Auth qualification](auth-crypto.md#current-auth-callers) exercises
+the corresponding installed cases in unchanged Auth source.
 
 In Runtime, dropping a [call future](../../crates/ic-platform-runtime/src/call/future.rs)
 retires its shared state. The [state implementation](../../crates/ic-platform-runtime/src/call/state/mod.rs)

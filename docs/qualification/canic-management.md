@@ -75,19 +75,17 @@ refuse missing/wrong versions, prefixes, trailing bytes and insufficient input.
 
 ## Independent retained-byte evidence
 
-The eight `root-*.bin` request fixtures are produced by registry Platform 0.33.7,
-source `663cf913997490f448553119a6caf66b3cdecc81`, archive SHA-256
+The eight frozen requests in [the fixture inventory](../../qualification/engine-view-wasm/fixtures/README.md#retained-management-and-cmc-requests)
+were produced by registry Platform 0.33.7, source
+`663cf913997490f448553119a6caf66b3cdecc81`, archive SHA-256
 `3e07e0565c70df9222016e93d6f488312176ef5e7036ded60db8b4bc3f61c05f`.
-Its source is under the Toko Studios Network Licence 1.0, retained in the registry
-archive. Only fixture output is admitted; no codec, generated mapping or algorithm
-implementation is copied into product code. The original schemas/encoder execute
-only in an isolated, explicitly invoked oracle. Its lock and small authored driver
-are retained under `qualification/management-retained/`.
-
-`node qualification/management-retained/regenerate.mjs` deliberately regenerates
-those requests; ordinary tests never regenerate them. The distinct status frame
-comes from the independent Candid schema in `tests/management_snapshots.rs`; use
-`REGENERATE_ROOT_STATUS=1` with that test to regenerate it explicitly.
+The registry archive retains the Toko Studios Network Licence 1.0. The tests
+keep the original request bytes as the expected output for the supported
+codecs. Platform #50 retired the legacy crate and its active generator.
+The distinct status frame comes from the independent Candid schema in
+`tests/management_snapshots.rs`; use `REGENERATE_ROOT_STATUS=1` with that test
+to regenerate it explicitly.
+[Platform #50 — Retire the legacy Platform 0.33.7 management-vector generator](https://github.com/dragginzgame/ic-platform/issues/50)
 
 `make qualify-management-ledger qualify-management-snapshots
 qualify-management-chunks` checks native and standalone Wasm evidence, strict
@@ -111,3 +109,7 @@ Clippy passed. Logs: `target/issue23-final.log`, `target/issue23-chunks.log`,
 `target/issue23-regression.log`, `target/issues22-23-native.log` (native-read pass;
 its subsequent fixture compile error was repaired),
 `target/issue22-23-installed-final.log` and `target/issue22-feature.log`.
+
+The generator retirement passed 29 native ledger, top-up, snapshot and chunk
+tests on Linux x86-64. All three standalone Wasm replays passed, and each
+retained request matched its original Git bytes.

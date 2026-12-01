@@ -3,6 +3,19 @@
 Release group: `platform`. Covered package: `ic-platform`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.35.2] - 2026-12-01
+
+### 🔧 Changed
+
+- Require Types 0.21.6 in the published Platform manifest and package with
+  `curve25519-dalek` 5.1.0 and `sha2` 0.11.3 in the release lockfile.
+
+### 🧪 Testing
+
+- Qualify Platform cryptography through Auth's current Ed25519, certified
+  issuer and root-delegation callers using their original source and fixtures.
+  [Platform #49 — Exercise current Auth callers and retire the pinned adapters](https://github.com/dragginzgame/ic-platform/issues/49)
+
 ## [0.35.0] - 2026-11-25
 
 ### ⚠️ Breaking

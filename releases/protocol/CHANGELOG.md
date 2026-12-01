@@ -1,5 +1,13 @@
 # Protocol changelog
 
+## [0.3.13] - Unreleased
+
+### 🧪 Testing
+
+- Retire the legacy management-vector generator. Keep the original management
+  and CMC request bytes with pinned provenance for native and Wasm replay.
+  [Platform #50 — Retire the legacy Platform 0.33.7 management-vector generator](https://github.com/dragginzgame/ic-platform/issues/50)
+
 ## [0.3.12] - 2026-11-30
 
 ### ➕ Added

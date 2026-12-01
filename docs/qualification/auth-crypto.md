@@ -69,13 +69,40 @@ changes; no dependency selection or sibling source was changed by this review.
 The initial offline metadata attempt lacked the already-locked bytes 1.12.2
 archive; fetching it with `--locked` completed graph inspection without updates.
 
-## Actual consumer evidence
+## Current Auth callers
 
-`make qualify-auth-crypto` archives Auth
-`b78991e9833320692921bf766e51ad361c9c8c4d` and changes only dependency/qualification
-manifests inside ignored storage. Auth's executable verification code and tests
-are unchanged. The selected primitive graph contains candidate Platform 0.34.4
-and no legacy Platform. Results:
+`make qualify-auth-crypto` and `make qualify-auth-runtime` exercise unchanged
+Auth 0.56.0 callers from the public source selected by
+[`qualification/auth-consumer.mjs`](../../qualification/auth-consumer.mjs).
+The runner archives that commit from `AUTH_SOURCE` (default `../ic-auth`) into
+`target/auth-consumer/`. Cargo patches select local Platform, Types and Runtime
+from the candidate checkout in the isolated archive, where the affected locks
+are resolved once. The runner verifies the local package paths, singleton
+Runtime cohort and absence of Agent in the selected graphs. Tests use the
+resolved locks. Auth manifests, tests and implementation files come from the
+archive unchanged.
+
+The crypto target runs Auth's independent Node fixture checks, native Ed25519
+verification, full certified conformance including root and issuer signatures,
+native Clippy and Wasm compilation. The installed target uses
+`make install-runtime-server` to prepare PocketIC, then the platform server
+wrapper supplies the endpoint and owns cleanup. Auth's Build harness compiles
+and installs the fixture for the five issuer and receiver acceptance cases,
+covering certification, rollback, bounded callbacks, revocation, IC time and
+authority loss across stopped upgrades. The generated `verified.json` records
+source archive, candidate config, original and selected lock digests, and the
+local package versions. The installed evidence also contains the per-case results.
+
+On Linux x86-64, 42 Auth crypto tests and all five installed cases passed
+with local Platform 0.35.1, Types 0.21.6 and Runtime 0.23.31.
+[Auth source at 3288794](https://github.com/dragginzgame/ic-auth/tree/3288794ef5db60e150a2c82f5efc81af294c4186)
+· [Platform #49 — Exercise current Auth callers and retire the pinned adapters](https://github.com/dragginzgame/ic-platform/issues/49)
+
+## Historical primitive-only evidence
+
+The earlier adapted Auth snapshot
+`b78991e9833320692921bf766e51ad361c9c8c4d` qualified candidate Platform 0.34.4.
+Results:
 
 - Ten actual Ed25519 verification tests pass, covering canonical signed bytes,
   protected context, scalar/length admission before charging and charged failures.
@@ -108,12 +135,12 @@ canister-signature authentication API, preserving protected canister/seed/root,
 the signing/delegation time distinction and exact boundary refusals. Its fixture
 key/witness construction needs a separately admitted owner. Do not restore an
 unbounded legacy facade or treat the primitive-only fixture as that migration.
-Issue #7 stays open until that mapping, no-legacy installed consumer proof and
-published replacement cohort are complete. Sibling source is unchanged.
+At the time, Platform #7 required that mapping, installed consumer proof and a
+published replacement cohort.
 
 ## Hard-cut candidate — Platform 0.34.5
 
-The retained `qualification/auth-crypto/consumer.patch` maps pinned Auth's
+The historical adapter mapped the pinned Auth
 issuer-signature component directly to `CanisterSignatureKey`,
 `PreparedRootKey::from_raw`, envelope decoding and explicit authentication.
 Auth still owns protected signer/seed admission, domain framing, byte caps,
@@ -145,9 +172,8 @@ passes all five cases: issuer/root and trap rollback, receiver charging and
 transaction rollback, authority enrollment, timestamp/revocation boundaries and
 volatile-state loss across stopped upgrades. It selects one local Platform
 0.34.5, Types 0.21.1 and Runtime 0.23.12 plus Testkit 0.107.1, with no legacy
-Platform or Agent. `qualification/auth-runtime/run.mjs` now enforces this graph
-and retains patch/lock hashes and test output in `verified.json`. Publication
-and downstream source adoption remain separate; siblings were not modified.
+Platform or Agent. The qualification evidence retained the patch and lock
+hashes and test output in `verified.json`.
 
 The final installed run is retained at
 `target/auth-runtime/1794853025317/verified.json` (five passed).
@@ -155,10 +181,6 @@ Consumer patch SHA-256:
 `67b1613bcf2d160c32d0ababde7b5acd70b8170386163a4ad5003d9e62040870`;
 qualification lock SHA-256:
 `a4cc2e3a0aaa917f185d67afd9f85791073a0b6f7d48f0f96c25dfc689998f71`.
-Use `make qualify-auth-runtime`; the server wrapper supplies the explicit
-PocketIC endpoint and reaps its owned process. Invoking the inner runner alone
-without that endpoint is refused before preparing or running a fixture.
-
 Platform 0.34.5 is now published. The subsequent registry-only product cohort
 passed all five actual installed Auth tests, using registry Types 0.21.1 and
 Runtime 0.23.12 with no legacy Platform or Agent. Reproduction, metadata and

@@ -4,6 +4,14 @@ Release group: `runtime`. Covered packages: `ic-platform-runtime` and, from
 0.23.3, `ic-platform-runtime-guard` and `ic-platform-macros`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.23.32] - Unreleased
+
+### 🧪 Testing
+
+- Qualify the local Runtime through Auth's unchanged installed fixture,
+  retaining rollback, callback, revocation and stopped-upgrade coverage.
+  [Platform #49 — Exercise current Auth callers and retire the pinned adapters](https://github.com/dragginzgame/ic-platform/issues/49)
+
 ## [0.23.31] - 2026-12-01
 
 ### ➕ Added

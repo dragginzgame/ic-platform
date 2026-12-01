@@ -11,16 +11,20 @@ checks the registry verifier from the 0.35 line. The qualification manifest
 and lock select their versions. The verifiers exchange certificate and principal
 bytes across their distinct Cargo source identities. Legacy decoder
 oracles have been removed; qualification uses independent schemas and literal
-fixtures. The separately pinned Auth fixture
-uses its recorded Testkit cohort with the local Platform authentication and
-construction APIs; all five installed cases pass without legacy Platform.
+fixtures. Auth's published source supplies the verification and installed
+fixtures. Cargo selects the local Platform, Types and Runtime cohort for those
+callers in an isolated archive.
 
 `make qualify-platform-crypto` checks the local Platform primitive
 candidate and executes independent native/Wasm signature vectors.
-`make qualify-auth-crypto` archives `AUTH_SOURCE` (default `../ic-auth`) and
-checks pinned Auth Ed25519 and root-delegation code. `make qualify-query-settings`
+`make qualify-auth-crypto` checks Auth's Ed25519, certified issuer and root
+delegation callers. `make qualify-auth-runtime` tests its installed state and
+callback behavior with the locally prepared PocketIC server. Both read the
+selected commit from `AUTH_SOURCE` (default `../ic-auth`). See the
+[Auth qualification record](qualification/auth-crypto.md#current-auth-callers).
+`make qualify-query-settings`
 freezes and tests `QUERY_SOURCE` (default `../ic-query`) read-only, recording
-dirty source separately from HEAD. See the [crypto evidence](qualification/auth-crypto.md).
+dirty source separately from HEAD.
 Auth runs its current browser codec and generated-client checks in
 [Auth CI](https://github.com/dragginzgame/ic-auth/blob/811bc8119e8b6295741ecb33a13fdeff33b2322e/.github/workflows/ci.yml#L113).
 
@@ -112,7 +116,7 @@ IC stop/drain/upgrade/start semantics through PocketIC. CI runs both.
 ## Setup and dependencies
 
 Use Rust 1.100.0 with rustfmt, Clippy and `wasm32-unknown-unknown`, as selected in
-`rust-toolchain.toml`. Toko Tooling 0.47.0 is selected exactly by Cargo and installed via
+`rust-toolchain.toml`. Toko Tooling 0.47.1 is selected exactly by Cargo and installed via
 its authenticated exporter. Root company files and `vendor/toko-tooling/` are
 managed; consumer commands live in the root Makefile.
 
@@ -176,7 +180,7 @@ packages. A dash means the package has no release group. Use Cargo's
 
 ```sh
 # Networked, deliberate lockfile update; optional package/version selection:
-make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.0
+make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.1
 ```
 
 Without selectors, `deps-update` updates all dependencies within the declared

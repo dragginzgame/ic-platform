@@ -68,7 +68,7 @@ help:
 	  'install-runtime-server / runtime-server-check  Prepare or verify Testkit PocketIC' \
 	  'qualify-runtime-installed  Execute installed calls, rollback and drained upgrades' \
 	  'qualify-runtime-timer  Execute timer roots, trap cleanup and version observations' \
-	  'qualify-auth-runtime   Test pinned actual Auth endpoints in PocketIC' \
+	  'qualify-auth-runtime   Test current Auth callers in PocketIC' \
 	  'qualify-runtime-raw    Check synchronous system ABI and installed behavior' \
 	  'qualify-storage-runtime  Compile pinned Storage against synchronous Runtime' \
 	  'qualify-http-request   Check bounded management GET argument encoding' \
@@ -432,7 +432,7 @@ qualify-platform-crypto: qualification-tooling-check
 	node qualification/platform-certificate-wasm.mjs crypto-admission
 
 qualify-auth-crypto:
-	node qualification/auth-crypto.mjs
+	node qualification/auth-consumer.mjs crypto
 
 qualify-query-settings:
 	node qualification/query-settings.mjs
@@ -446,7 +446,7 @@ release-publication-admission: qualification-tooling-check
 
 .PHONY: qualify-auth-runtime
 qualify-auth-runtime: qualification-tooling-check runtime-server-check
-	node qualification/server.mjs run node qualification/auth-runtime/run.mjs
+	node qualification/server.mjs run node qualification/auth-consumer.mjs installed
 
 .PHONY: qualify-http-request
 qualify-http-request: qualification-tooling-check

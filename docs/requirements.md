@@ -84,10 +84,12 @@ with the evidence. These cases extend the existing Runtime obligations rather
 than replacing rollback, resource accounting or context-isolation checks.
 Auth remains on its working Runtime cohort until this acceptance passes. Release
 Runtime, macros and guard together; select the next version when the concrete
-change's compatibility impact is known. Runtime 0.23.10 now implements these
-surfaces and passes the actual pinned Auth installed fixture; see the
-[source and boundary evidence](qualification/runtime-auth.md). Packaged-cohort
-release admission and production migration remain separate. GitHub remains the issue tracker.
+change's compatibility impact is known. Runtime 0.23.10 first implemented these
+surfaces and passed the adapted [Auth installed fixture](qualification/runtime-auth.md).
+Current qualification exercises
+[unchanged Auth callers](qualification/auth-crypto.md#current-auth-callers)
+against the local candidate cohort. Packaged-cohort release admission and
+production migration remain separate. GitHub remains the issue tracker.
 
 Canic's request contract supplies the compile-time `usize` bound to Runtime's
 generated query and update entrypoints. Caller authorization precedes the
