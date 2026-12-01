@@ -5,6 +5,26 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Runtime 0.23.31
+
+Published compile-time `usize` expressions for query and update `max_bytes`
+limits from `8281576d66401c1d9e2b61a5dd83dc6b02bd0096`. The generated
+endpoints retain one Runtime argument-size read. All 59 Linux release targets
+passed with Rust 1.100.0, including the 24 Wasm export cases, compile-fail
+coverage and installed Runtime lifecycle tests. Fresh audits of both lockfiles
+reported zero known vulnerabilities.
+[#48](https://github.com/dragginzgame/ic-platform/issues/48)
+
+Each downloaded archive matched its local package, registry checksum, tagged
+commit and VCS package path.
+[Runtime tag](https://github.com/dragginzgame/ic-platform/tree/runtime-v0.23.31)
+
+| Package | Registry SHA-256 |
+|---|---|
+| ic-platform-runtime-guard | `e38e286025c9b00661be04a9465bec8c36d945ab7deb90a3b06add48d3940a4d` |
+| ic-platform-macros | `029340d2d1f5c6c9e879b9267024c51fbb37a4d2c27b9431a8a24aa72e962c1b` |
+| ic-platform-runtime | `3bb4311fae29e97e578c1fe0fc48736f1a0439b62b2eda15ef4af16db6f8b96b` |
+
 ## Protocol 0.3.12 and Runtime 0.23.30
 
 Published the bounded management Candid codecs and opt-in Runtime adapter for
