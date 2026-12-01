@@ -5,6 +5,27 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Platform 0.35.2
+
+Published Platform from `79c2e7038e1ddff345d1aac34e6b4c52f8222a66`. The
+normalized manifest requires Types 0.21.6 or a compatible later version. The
+package lock selects `curve25519-dalek` 5.1.0 and `sha2` 0.11.3. All 59 Linux
+release targets passed with Rust 1.100.0 and Toko Tooling 0.47.1. Fresh audits
+of both locks reported zero known vulnerabilities and zero yanked packages.
+
+The final source passed 42 crypto and five installed PocketIC cases through
+unchanged Auth callers. The management and ledger replays passed with the
+original frozen bytes. Package inventory and normalized manifest comparisons
+showed only dev-tooling changes for Types, Protocol and the Runtime group, so
+those groups did not need a new release.
+[Platform #49 — Exercise current Auth callers and retire the pinned adapters](https://github.com/dragginzgame/ic-platform/issues/49)
+· [Platform #50 — Retire the legacy Platform 0.33.7 management-vector generator](https://github.com/dragginzgame/ic-platform/issues/50)
+
+The downloaded archive matched the admitted package, registry checksum,
+tagged Git commit and VCS package path. Registry SHA-256
+`ca45a4286cadb593524125bfa78d704d1e0febc6dce25526968904916a6b28a3`.
+[Platform tag](https://github.com/dragginzgame/ic-platform/tree/platform-v0.35.2)
+
 ## Runtime 0.23.31
 
 Published compile-time `usize` expressions for query and update `max_bytes`
