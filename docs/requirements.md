@@ -89,6 +89,11 @@ surfaces and passes the actual pinned Auth installed fixture; see the
 [source and boundary evidence](qualification/runtime-auth.md). Packaged-cohort
 release admission and production migration remain separate. GitHub remains the issue tracker.
 
+Canic's request contract supplies the compile-time `usize` bound to Runtime's
+generated query and update entrypoints. Caller authorization precedes the
+single argument-size read. An oversized request reaches the typed error
+handler before copying or decoding. [Platform #48](https://github.com/dragginzgame/ic-platform/issues/48)
+
 ## Wasm Store ingress inspection
 
 [Platform #42](https://github.com/dragginzgame/ic-platform/issues/42) supplies

@@ -4,6 +4,14 @@ Release group: `runtime`. Covered packages: `ic-platform-runtime` and, from
 0.23.3, `ic-platform-runtime-guard` and `ic-platform-macros`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.23.31] - 2026-12-01
+
+### ➕ Added
+
+- Accept compile-time `usize` expressions for the inclusive `max_bytes` bound
+  on generated endpoints. Query and update callers can use their named contract
+  limits with one Runtime argument-size read. [#48 — Accept a constant expression for endpoint max_bytes so request size is read once](https://github.com/dragginzgame/ic-platform/issues/48)
+
 ## [0.23.30] - 2026-11-30
 
 ### ➕ Added

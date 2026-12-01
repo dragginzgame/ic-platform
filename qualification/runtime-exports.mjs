@@ -6,10 +6,11 @@ import { readFileSync } from 'node:fs';
 const bytes=readFileSync(new URL('../target/runtime-exports/wasm32-unknown-unknown/release/runtime_exports.wasm',import.meta.url));
 const module=new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.exports(module).filter(x=>x.kind==='function').map(x=>x.name).sort(),
-  ['canister_inspect_message','canister_update denied','canister_update echo','canister_update probe']);
+  ['canister_inspect_message','canister_query bounded_query','canister_update bounded_async',
+    'canister_update bounded_sync','canister_update denied','canister_update echo','canister_update probe']);
 assert.deepEqual(WebAssembly.Module.imports(module).map(x=>`${x.module}/${x.kind}/${x.name}`).sort(),
   ['accept_message','in_replicated_execution','is_controller','msg_arg_data_copy','msg_arg_data_size','msg_caller_copy','msg_caller_size',
-    'msg_method_name_copy','msg_method_name_size','msg_reply','msg_reply_data_append'].map(x=>`ic0/function/${x}`));
+    'msg_method_name_copy','msg_method_name_size','msg_reply','msg_reply_data_append','time'].map(x=>`ic0/function/${x}`));
 function run(exportName,data,replicated,trap,wanted,{method=[],caller=[42,2]}={}) {
   let instance;
   const events=[];
@@ -41,6 +42,7 @@ function run(exportName,data,replicated,trap,wanted,{method=[],caller=[42,2]}={}
       events.push('append');
     },
     msg_reply() { events.push('reply'); },
+    time() { events.push('decode'); return 0n; },
   }});
   const entry=instance.exports[exportName];
   assert.equal(entry.length,0,'IC export must take no Wasm arguments');
@@ -59,6 +61,15 @@ run('canister_update probe',[0,128,254],true,false,['context','size','copy','con
 run('canister_update probe',[255],true,true,['context','size','copy']);
 run('canister_update probe',[1],false,true,['context']);
 
+const guard=['caller size','caller copy'];
+for (const [name,replicated] of [['canister_query bounded_query',false],
+  ['canister_update bounded_sync',true],['canister_update bounded_async',true]]) {
+  const context=replicated?['context']:[];
+  run(name,[1,2,3,4],replicated,false,[...context,...guard,'size','copy','decode',...context,'append','reply']);
+  run(name,[1,2,3,4,5],replicated,true,[...context,...guard,'size',...guard]);
+  run(name,[1],replicated,true,[...context,...guard,...guard],{caller:[43,2]});
+}
+
 const inspect='canister_inspect_message';
 const metadata=['method size','method copy','caller size','caller copy','size'];
 run(inspect,[0,1,2,3],false,false,[...metadata,'controller','accept'],{method:Buffer.from('echo')});
@@ -67,4 +78,4 @@ run(inspect,[0,1,2,3,4],false,false,metadata,{method:Buffer.from('echo')});
 run(inspect,[0],false,false,metadata,{method:Buffer.from('drop')});
 run(inspect,[0],false,false,['method size'],{method:Buffer.from('probe')});
 run(inspect,[0],false,false,['method size','method copy'],{method:[255]});
-console.log(JSON.stringify({admission:'passed',exports:4,cases:15,sha256:createHash('sha256').update(bytes).digest('hex'),node:process.version}));
+console.log(JSON.stringify({admission:'passed',exports:7,cases:24,sha256:createHash('sha256').update(bytes).digest('hex'),node:process.version}));

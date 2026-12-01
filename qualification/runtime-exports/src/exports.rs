@@ -1,5 +1,5 @@
 use candidate_runtime::{
-    entrypoints::{Inspection, InspectionDecision},
+    entrypoints::{AdmissionError, EndpointError, Inspection, InspectionDecision},
     system,
 };
 
@@ -49,6 +49,79 @@ async fn echo(input: Vec<u8>) {
 )]
 fn probe(input: Vec<u8>) -> Vec<u8> {
     input
+}
+
+struct Request {
+    bytes: usize,
+}
+
+trait Contract {
+    const REQUEST: Request;
+}
+
+struct FourBytes;
+
+impl Contract for FourBytes {
+    const REQUEST: Request = Request { bytes: 4 };
+}
+
+// bounded_query
+// Observe guard, copy and decode ordering with the contract's request limit.
+#[candidate_runtime::query(
+    runtime = candidate_runtime, name = "bounded_query", guard = caller_guard,
+    decode = traced_decode, max_bytes = <FourBytes as Contract>::REQUEST.bytes,
+    on_error = fail_bounded, encode = Ok::<Vec<u8>, u8>
+)]
+fn bounded_query(input: Vec<u8>) -> Vec<u8> {
+    input
+}
+
+// bounded_sync
+// Check the same contract on the synchronous update path.
+#[candidate_runtime::update(
+    runtime = candidate_runtime, name = "bounded_sync", guard = caller_guard,
+    decode = traced_decode, max_bytes = <FourBytes as Contract>::REQUEST.bytes,
+    on_error = fail_bounded, encode = Ok::<Vec<u8>, u8>
+)]
+fn bounded_sync(input: Vec<u8>) -> Vec<u8> {
+    input
+}
+
+// bounded_async
+// Check the same contract on the asynchronous update path.
+#[candidate_runtime::update(
+    runtime = candidate_runtime, name = "bounded_async", guard = caller_guard,
+    decode = traced_decode, max_bytes = <FourBytes as Contract>::REQUEST.bytes,
+    on_error = fail_bounded, encode = Ok::<Vec<u8>, u8>
+)]
+async fn bounded_async(input: Vec<u8>) -> Vec<u8> {
+    input
+}
+
+fn caller_guard() -> Result<(), u8> {
+    if system::caller().as_slice() == [42, 2] {
+        Ok(())
+    } else {
+        Err(7)
+    }
+}
+
+fn traced_decode(bytes: &[u8]) -> Result<Vec<u8>, u8> {
+    let _ = system::time();
+    decode(bytes)
+}
+
+fn fail_bounded(error: EndpointError<u8, u8, u8>) -> ! {
+    match error {
+        EndpointError::Admission(AdmissionError::Guard(7)) => {}
+        EndpointError::Admission(AdmissionError::Arguments(error)) => {
+            assert_eq!((error.actual, error.maximum), (5, 4));
+        }
+        other => panic!("unexpected bounded admission error: {other:?}"),
+    }
+    // Mark entry into the error handler only after checking the refusal details.
+    let _ = system::caller();
+    panic!("bounded admission refused")
 }
 
 // denied

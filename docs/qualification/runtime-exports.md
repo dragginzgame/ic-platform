@@ -1,5 +1,22 @@
 # Generated IC update exports — Runtime 0.23.3
 
+## Constant request bounds
+
+Query and update attributes accept a compile-time `usize` expression for
+`max_bytes`. A consumer can pass `max_bytes = <Method as Contract>::REQUEST.bytes`
+and keep caller authorization in the pre-copy guard. Runtime checks the guard,
+observes argument size once, then copies and decodes the admitted input.
+A refused guard leaves the arguments untouched. An oversized request reaches
+the error handler with the measured size and the declared limit before copying
+or decoding.
+
+`make qualify-runtime-exports` exercises an associated-constant bound on actual
+Wasm query, synchronous update and asynchronous update exports. Each path checks
+equality, one byte over and guard refusal. The compile-fail fixture refuses a
+non-constant function call as the bound. [Platform #48](https://github.com/dragginzgame/ic-platform/issues/48)
+
+## Original export qualification
+
 The implemented generator composes the qualified manual update adapter.
 The published macro identity is `ic-platform-macros`,
 not `ic-platform-runtime-macros`. The official crates.io sparse index checked on

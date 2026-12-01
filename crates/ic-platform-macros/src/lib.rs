@@ -6,11 +6,13 @@ mod update;
 /// Exports one update handler on wasm32 with an explicit reply mode.
 ///
 /// Required options are `runtime = path`, `name = "method"`, `guard = path`,
-/// `decode = path`, `max_bytes = integer`, `on_error = path`, and either
+/// `decode = path`, `max_bytes = expression`, `on_error = path`, and either
 /// `manual_reply` or `encode = path`. Manual handlers are async and return unit;
 /// automatic handlers may be sync or async and return the encoder's input. The
 /// encoder returns `Result<Vec<u8>, E>`. All handlers take one owned input. The
 /// explicit error handler must return the never type (`!`).
+/// The inclusive request bound must be a compile-time `usize` expression, such
+/// as an integer literal or a field of an associated constant.
 /// No implicit codec or retry is selected. Only cfg/cfg_attr gating,
 /// documentation and lint attributes are accepted on the handler in this slice.
 ///

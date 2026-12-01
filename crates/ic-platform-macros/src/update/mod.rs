@@ -5,7 +5,7 @@ use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use std::collections::BTreeSet;
 use syn::{
-    ItemFn, LitInt, LitStr, Meta, Path, ReturnType, Safety, Token, Type, parse::Parser,
+    Expr, ItemFn, LitInt, LitStr, Meta, Path, ReturnType, Safety, Token, Type, parse::Parser,
     punctuated::Punctuated, spanned::Spanned,
 };
 
@@ -15,7 +15,7 @@ struct Options {
     name: Option<LitStr>,
     guard: Option<Path>,
     decode: Option<Path>,
-    maximum: Option<LitInt>,
+    maximum: Option<Expr>,
     max_method_bytes: Option<LitInt>,
     on_error: Option<Path>,
     manual: bool,
@@ -191,6 +191,7 @@ pub(super) fn expand_kind(
     let guard = required(options.guard, "guard", span)?;
     let decode = required(options.decode, "decode", span)?;
     let maximum = required(options.maximum, "max_bytes", span)?;
+    let maximum = quote!(const { #maximum });
     let on_error = required(options.on_error, "on_error", span)?;
     if options.manual && (kind != Kind::Update || options.encode.is_some()) {
         return Err(syn::Error::new(
