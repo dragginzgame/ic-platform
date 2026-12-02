@@ -3,6 +3,14 @@
 Release group: `platform`. Covered package: `ic-platform`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.35.3] - Unreleased
+
+### 🧹 Cleanup
+
+- Remove the unused qualification helper that rewrote tooling pins in staged
+  consumer manifests.
+  [Platform #54 — Delete the unused qualification tooling-selection helper](https://github.com/dragginzgame/ic-platform/issues/54)
+
 ## [0.35.2] - 2026-12-01
 
 ### 🔧 Changed

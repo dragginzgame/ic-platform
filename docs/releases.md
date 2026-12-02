@@ -5,6 +5,15 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Toko Tooling 0.47.3 and qualification cleanup
+
+This source-only delivery installs Toko Tooling 0.47.3 in both workspaces.
+The publication adapter supplies verification hooks with the mode and the
+exact selection and attempt paths. The five consumer checks now run with the
+unused staged-manifest tooling-pin helper removed.
+[Toko Tooling #409 — Publication verification context](https://github.com/dragginzgame/toko-tooling/issues/409)
+· [Platform #54 — Delete the unused qualification tooling-selection helper](https://github.com/dragginzgame/ic-platform/issues/54)
+
 ## Consumer qualification and Toko Tooling 0.47.2
 
 The maintenance batch installs Toko Tooling 0.47.2 and exercises unchanged
