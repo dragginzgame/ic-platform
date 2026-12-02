@@ -5,6 +5,23 @@ Run final-source qualification once and then the supported `publish` adapter
 once per package; `publish-check` is an optional separate preflight. Historical
 dry-run/upload records below describe the commands actually used at the time.
 
+## Consumer qualification and Toko Tooling 0.47.2
+
+The maintenance batch installs Toko Tooling 0.47.2 and exercises unchanged
+Query, Storage and Auth source in the affected qualification gates. Query
+retains independent package and corpus replay. Storage retains the current
+Wasm callers and Platform's installed raw Runtime boundary. Auth retains the
+native and Wasm identity witness through the extracted Types archive.
+[Platform #51 — Qualify current Query callers](https://github.com/dragginzgame/ic-platform/issues/51)
+· [Platform #52 — Qualify current Storage callers](https://github.com/dragginzgame/ic-platform/issues/52)
+· [Platform #53 — Qualify current Auth protocol types](https://github.com/dragginzgame/ic-platform/issues/53)
+
+The six package comparisons against the published archives found matching
+payload files and public dependency requirements. The packaged locks differ
+only in the Toko Tooling dev pin and the compatible `sha2` lock selection
+already delivered to the workspace with Platform 0.35.2. The batch is GitHub
+source delivery. Product versions stay at their published values.
+
 ## Platform 0.35.2
 
 Published Platform from `79c2e7038e1ddff345d1aac34e6b4c52f8222a66`. The

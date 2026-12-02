@@ -22,9 +22,11 @@ delegation callers. `make qualify-auth-runtime` tests its installed state and
 callback behavior with the locally prepared PocketIC server. Both read the
 selected commit from `AUTH_SOURCE` (default `../ic-auth`). See the
 [Auth qualification record](qualification/auth-crypto.md#current-auth-callers).
-`make qualify-query-settings`
-freezes and tests `QUERY_SOURCE` (default `../ic-query`) read-only, recording
-dirty source separately from HEAD.
+`make qualify-query-hard-cut` tests the selected Query commit from
+`QUERY_SOURCE` (default `../ic-query`) against the local candidate and with its
+registry lock, including the packaged topology corpus. Storage and the passive
+Auth archive check use `STORAGE_SOURCE` and `AUTH_SOURCE` with the same
+read-only sibling-checkout convention.
 Auth runs its current browser codec and generated-client checks in
 [Auth CI](https://github.com/dragginzgame/ic-auth/blob/811bc8119e8b6295741ecb33a13fdeff33b2322e/.github/workflows/ci.yml#L113).
 
@@ -116,7 +118,7 @@ IC stop/drain/upgrade/start semantics through PocketIC. CI runs both.
 ## Setup and dependencies
 
 Use Rust 1.100.0 with rustfmt, Clippy and `wasm32-unknown-unknown`, as selected in
-`rust-toolchain.toml`. Toko Tooling 0.47.1 is selected exactly by Cargo and installed via
+`rust-toolchain.toml`. Toko Tooling 0.47.2 is selected exactly by Cargo and installed via
 its authenticated exporter. Root company files and `vendor/toko-tooling/` are
 managed; consumer commands live in the root Makefile.
 
@@ -180,7 +182,7 @@ packages. A dash means the package has no release group. Use Cargo's
 
 ```sh
 # Networked, deliberate lockfile update; optional package/version selection:
-make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.1
+make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.2
 ```
 
 Without selectors, `deps-update` updates all dependencies within the declared
@@ -395,8 +397,9 @@ identity remains distinct and comparisons cross that boundary only through bytes
 text or JSON. These focused checks do not establish full Query adoption.
 
 Protocol 0.2.4 adds Registry envelope/record and placement codecs with independent
-literal/schema checks. `make qualify-query-hard-cut` tests the actual migrated
-Query consumer; `make qualify-native-read` exercises native signature and HTTP
+literal/schema checks. `make qualify-query-hard-cut` tests current Query callers
+against the candidate and verifies the registry-backed topology archive.
+`make qualify-native-read` exercises native signature and HTTP
 refusal tests. See [contracts, evidence and remaining gates](qualification/query-hard-cut.md).
 
 `measure-engine-response` reports the smallest admitted logical work, allocation

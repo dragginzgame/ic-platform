@@ -88,16 +88,17 @@ unchanged diagnostic bytes and fixed counter selector zero. Installed cases prov
 Production graph checks admit only Runtime; the raw Wasm fixture adds only itself.
 All-features Runtime Wasm Clippy separately checks feature composition.
 
-`make qualify-storage-runtime` archives read-only Storage source
-`3ad8beda21eeb9451c7755791648b2a5cbffb0c1`, applies the reviewable
-`qualification/storage-runtime/migration.patch` in ignored storage, and compiles/
-lints its actual startup (`managed-bench`), checkpoint (`native-job`) and published-
-Storage benchmark Wasm callers. The patch changes dependency selection, imports
-and counter spelling; explicit workspace paths keep the archived packages bound
-to their own workspace. It does not modify the sibling checkout or its protocols.
-Storage's published `ic-storage` 0.74.1 oracle still brings legacy Runtime 0.22.5;
-this test does not claim that legacy edge has been removed.
+`make qualify-storage-runtime` archives unchanged Storage 0.80.7 from
+[`a3ed789`](https://github.com/dragginzgame/ic-storage/tree/a3ed78906b4bc290965244c5b0e88ce8a41e73bc).
+It selects candidate Runtime through Cargo and records the source and both
+lockfile hashes. The product and qualification Wasm graphs each contain one
+Runtime source. Wasm Clippy covers the product stable-memory adapter, the
+qualification canister and all its examples. A default-feature check also
+compiles the canister and examples.
 
-Storage's own installed startup/retention/checkpoint/job and
-benchmark reruns, and downstream adoption remain separate. These local checks
-prove the supplier surface and consumer compilation, not those consumer results.
+The qualification canister now supplies the startup/export, caller and reply
+boundary. The product adapter covers stable-memory access, and the engine matrix,
+read-path and lookahead examples cover benchmark callers and the instruction
+counter. These are compile checks. Platform's own installed raw Runtime cases
+retain the separate IC context and rollback proof.
+[Platform #52 — Retire the pinned Storage runtime source migration](https://github.com/dragginzgame/ic-platform/issues/52)

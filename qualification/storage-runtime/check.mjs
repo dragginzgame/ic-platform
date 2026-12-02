@@ -1,34 +1,40 @@
-// Compile the pinned consumer through a reviewable migration patch; sibling is read-only.
-import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
-import {resolve} from 'node:path';
-import {adoptTooling} from '../tooling-selection.mjs';
-const root=process.cwd(), source=resolve(process.env.STORAGE_SOURCE??'../ic-storage');
-const revision='3ad8beda21eeb9451c7755791648b2a5cbffb0c1';
-const destination=resolve(`target/storage-runtime-${Date.now()}`);
-mkdirSync(destination,{recursive:true});
-function run(command,args,cwd=destination) {
-  const result=spawnSync(command,args,{cwd,encoding:'utf8',maxBuffer:32*1024*1024});
-  assert.ifError(result.error); assert.equal(result.status,0,result.stdout+result.stderr);
-  return result.stdout;
+// Compile Storage's current synchronous Wasm callers against local Runtime.
+import {execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {digest, freezeConsumer, patchCargoSources, verifyCargoSources} from '../consumer-source.mjs';
+
+const revision = 'a3ed78906b4bc290965244c5b0e88ce8a41e73bc';
+const root = process.cwd();
+const source = resolve(process.env.STORAGE_SOURCE ?? '../ic-storage');
+const {output, workspace, target, sourceSha256} = freezeConsumer('storage-runtime', source, revision);
+const name = 'ic-platform-runtime';
+const runtime = join(root, 'crates', name);
+const wasm = ['--target', 'wasm32-unknown-unknown'];
+patchCargoSources(workspace, {[name]: runtime});
+
+function cargo(args, capture = false) {
+  return execFileSync('cargo', args, {
+    cwd: workspace, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+    env: {...process.env, CARGO_TARGET_DIR: target}, stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
+  });
 }
-run('git',['archive',`--output=${destination}/source.tar`,revision,'Cargo.toml','Cargo.lock','LICENSE.md','crates','qualification'],source);
-run('tar',['-xf','source.tar']);
-run('patch',['--batch','-p1','-i',resolve(root,'qualification/storage-runtime/migration.patch')]);
-for (const name of ['Cargo.toml','qualification/Cargo.toml']) {
-  const path = `${destination}/${name}`;
-  writeFileSync(path, readFileSync(path, 'utf8')
-    .replace('ic-host-artifacts = "0.80.1"', 'ic-host-artifacts = "0.80.3"')
-    .replace('ic-testkit = "0.106.0"', 'ic-testkit = "0.111.0"'));
-  adoptTooling(path);
+
+const locks = {};
+for (const manifest of ['Cargo.toml', 'qualification/Cargo.toml']) {
+  const args = ['--manifest-path', manifest];
+  const lock = join(workspace, manifest.replace(/Cargo\.toml$/, 'Cargo.lock'));
+  const original = digest(lock);
+  cargo(['update', ...args, '-p', name]);
+  const {packages} = JSON.parse(cargo(['metadata', ...args, '--locked',
+    '--filter-platform', wasm[1], '--format-version=1'], true));
+  const versions = verifyCargoSources(packages, {[name]: join(runtime, 'Cargo.toml')}, 'candidate');
+  locks[manifest] = {original, selected: digest(lock), versions};
 }
-const base=['--manifest-path','qualification/Cargo.toml','--target','wasm32-unknown-unknown'];
-run('cargo',['check',...base,'-p','ic-storage-rust-startup-probe','--features','managed-bench']);
-for(const [name,features,extra] of [
-  ['ic-storage-rust-startup-probe','managed-bench',[]],
-  ['ic-storage-checkpoint-provider-probe','native-job',[]],
-  ['ic-storage-simple-benchmarks','storage',['--example','storage-wasm']],
-])run('cargo',['clippy',...base,'--locked','-p',name,'--features',features,...extra,'--','-D','warnings']);
-writeFileSync(`${destination}/source.json`,JSON.stringify({revision,scope:'actual pinned consumer Wasm compilation; no installed Storage or production migration claim'},null,2)+'\n');
-console.log(`Storage synchronous consumer compilation passed: ${destination}`);
+
+cargo(['clippy', '--locked', ...wasm, '-p', 'ic-storage', '--lib', '--', '-D', 'warnings']);
+const fixture = ['--locked', '--manifest-path', 'qualification/Cargo.toml', ...wasm, '-p', 'storage-canister'];
+cargo(['clippy', ...fixture, '--lib', '--examples', '--all-features', '--', '-D', 'warnings']);
+cargo(['check', ...fixture, '--lib', '--examples']);
+writeFileSync(join(output, 'verified.json'), JSON.stringify({revision, sourceSha256, locks,
+  status: 'passed'}, null, 2) + '\n');

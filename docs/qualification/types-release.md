@@ -7,18 +7,17 @@ remains a separate gate. The existing [Principal](types-principal.md),
 
 ## Real consumer boundary
 
-`make qualify-types-auth-archive` archives the passive `ic-auth-protocol-types`
-source from public [Auth commit b78991e](https://github.com/dragginzgame/ic-auth/tree/b78991e9833320692921bf766e51ad361c9c8c4d/crates/ic-auth-protocol-types),
-package tree `1c11a2231ae712cec6670c947977db04cb302f67`. Its license is retained
-in the disposable workspace. No upstream tests or implementation are copied into
-this repository. The source checkout is read-only; CI checks out that exact commit
-under ignored `target/auth-source`.
+`make qualify-types-auth-archive` archives the unchanged Auth workspace at
+[Auth commit 5c242bd](https://github.com/dragginzgame/ic-auth/tree/5c242bdda39e4b4a6acef560ab6b479ba7b615d2/crates/ic-auth-protocol-types)
+and selects its passive protocol-types crate 0.45.0. CI checks out the same
+revision under `target/auth-source`.
+[Platform #53 — Use current Auth protocol types for the packaged Types check](https://github.com/dragginzgame/ic-platform/issues/53)
 
-The runner prepares the actual Cargo Types archive, extracts it, and points the
-isolated consumer manifest at that extracted package. The only extracted-manifest
-addition is a `[workspace]` marker to stop enclosing-workspace discovery. Product
-source, features and dependency declarations stay unchanged. The archive itself
-is not modified. This is prepublication archive qualification, not registry proof.
+The runner prepares and extracts the Cargo Types archive, then selects the
+extracted package through a Cargo patch in the disposable Auth checkout. A
+separate witness links Auth's original crate against that same extracted
+package. The extraction adds a `[workspace]` marker for Cargo discovery.
+Auth's manifests and source and the original archive bytes stay intact.
 
 Independent assertions construct Auth's real PortableClaims using Types Principal
 and Account.owner, cross public boundaries without byte conversion, and check

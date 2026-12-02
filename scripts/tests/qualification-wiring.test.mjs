@@ -95,7 +95,10 @@ test('consolidated native CI retains Types and publication qualification on all 
     assert(makeTargets.has(target), `missing ${target}`);
   }
   assert.match(native, /repository: dragginzgame\/ic-auth/);
-  assert.match(native, /ref: b78991e9833320692921bf766e51ad361c9c8c4d/);
+  const runner = readFileSync('qualification/types-auth/qualify.mjs', 'utf8');
+  const authRevision = runner.match(/^const revision = '([0-9a-f]{40})';$/m)?.[1];
+  assert.ok(authRevision, 'Types archive qualification requires an immutable Auth revision');
+  assert.match(native, new RegExp(`ref: ${authRevision}\\b`));
   assert.match(native, /AUTH_SOURCE:.*target\/auth-source/);
   assert.match(native, /GRAPH_TARGET=.*rustc -vV/);
   const repository = workflow.split('  native:')[0];

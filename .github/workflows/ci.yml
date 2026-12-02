@@ -89,7 +89,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: dragginzgame/ic-auth
-          ref: b78991e9833320692921bf766e51ad361c9c8c4d
+          ref: 5c242bdda39e4b4a6acef560ab6b479ba7b615d2
           path: target/auth-source
           persist-credentials: false
       - name: Qualify Types archive through Auth passive model

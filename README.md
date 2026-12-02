@@ -95,7 +95,7 @@ contribution analysis remains deferred. Required correctness checks stay intact.
 
 ## Development and delivery
 
-Rust 1.100.0 and Toko Tooling 0.47.1 are selected by the repository. Run
+Rust 1.100.0 and Toko Tooling 0.47.2 are selected by the repository. Run
 `make install-tools tools-check` for admitted tools. Linux x86-64 and Apple Silicon
 run the installed transport checks with ICP CLI 1.9.0. Both hosts also run the Blob native/Wasm
 codec checks. Configured

@@ -1,6 +1,6 @@
 # Query fixture corpus v1
 
-This is test data and a replay helper, not a codec or product dependency.
+This is independent test data for the Platform qualification workspace.
 `corpus-v1.json` contains 313 independently generated frames and their exact
 typed inputs. Floating-point inputs use decimal strings of their IEEE bit
 patterns, preserving negative zero, NaNs and infinities. Integer JSON tokens
@@ -31,12 +31,9 @@ command with `REGENERATE_QUERY_CORPUS=1`, review the byte diff, then run verific
 without that variable. New input/schema coverage must be added explicitly;
 replay never synthesizes missing frames or falls back to a decoder/encoder.
 
-Apply `../consumer.patch` to its recorded Query source, then install `fixtures.rs`
-as `crates/ic-topology/src/tests/mod.rs` and `corpus-v1.json` beside it. The
-`qualification/query-hard-cut.mjs` runner does this only in disposable validation
-storage and checks the untouched sibling afterwards. These files enter the
-topology archive through normal module discovery and `include_str!` of JSON data.
-The consumer needs only its existing Serde, Types and Protocol dependencies.
+Current Query owns its replay helper and packaged copy of the corpus.
+`make qualify-query-hard-cut` exercises that copy from Query's extracted
+topology archive. Platform keeps this corpus as the independent schema witness.
 
 Keep this corpus version stable for its recorded contract. Changes to inputs,
 schemas or bytes require a new reviewed corpus identity and qualification record;

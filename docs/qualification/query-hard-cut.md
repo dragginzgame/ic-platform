@@ -47,7 +47,7 @@ bits, partial outcomes, request arguments and all valid Principal byte lengths.
 Missing corpus inputs fail rather than silently generating expected data with
 the implementation under test.
 
-`make qualify-query-hard-cut` checks both the local candidate cohort and published
+`make qualify-query-hard-cut` historically checked both the local candidate cohort and published
 Platform 0.34.6, Protocol 0.2.5 and Types 0.21.2, with no Agent, legacy Platform, private fixture dependency or
 direct Query Candid dependency. Linux run
 `target/query-hard-cut/1794859108582/verified.json` passed all 184 topology/CLI
@@ -136,17 +136,17 @@ and [data center](https://github.com/dfinity/ic/blob/master/rs/protobuf/def/regi
 Tests use independent upstream Candid schemas for placement and existing
 CloudEngine responses. No implementation or generated schema code is copied.
 
-## Actual consumer evidence
+## Current Query qualification
 
-`make qualify-query-hard-cut` freezes the read-only `QUERY_SOURCE` checkout,
-verifies the revision and hashes of patch inputs, applies the retained
-`qualification/query-hard-cut/consumer.patch` only inside ignored target storage,
-and checks the resulting Cargo graph, all topology/CLI tests and Clippy. The
-patch targets actual Query source at `12844b628d96bfd203ffbd900f10d02c4a896988`
-plus its recorded local migration. Its source license remains the Toko Studios
-Network Licence 1.0. The source inventory includes dirty bytes, not just HEAD.
-The fixture refuses changed patch inputs instead of silently skipping adaptation.
-`qualify-query-settings` now delegates to this complete current-cohort runner.
+`make qualify-query-hard-cut` archives unchanged Query source from
+[`ff68988`](https://github.com/dragginzgame/ic-query/tree/ff68988c36bf7624a4cb70ecaa1cd7e49ff10af0).
+The candidate run selects local Platform, Protocol and Types through Cargo and
+tests and lints `ic-query-topology` and `ic-query-cli`. The registry run uses
+Query's original lockfile, packages both crates, and tests and lints the extracted
+topology archive independently with its embedded replay corpus.
+[Platform #51 — Replace the pinned Query adapter with current qualification](https://github.com/dragginzgame/ic-platform/issues/51)
+
+## Historical consumer evidence
 
 The native Linux run at `target/query-hard-cut/1794852912499/verified.json` passed
 184 tests (22 + 26 CLI tests and 136 topology tests) and all-target Clippy. It

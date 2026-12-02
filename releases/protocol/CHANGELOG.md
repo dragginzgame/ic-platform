@@ -4,6 +4,9 @@
 
 ### 🧪 Testing
 
+- Qualify current Query callers through the local candidate cohort and verify
+  the replay corpus from Query's standalone topology archive.
+  [Platform #51 — Replace the pinned Query adapter with current qualification](https://github.com/dragginzgame/ic-platform/issues/51)
 - Retire the legacy management-vector generator. Keep the original management
   and CMC request bytes with pinned provenance for native and Wasm replay.
   [Platform #50 — Retire the legacy Platform 0.33.7 management-vector generator](https://github.com/dragginzgame/ic-platform/issues/50)

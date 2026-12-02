@@ -8,6 +8,9 @@ Return to the [group index](../../CHANGELOG.md).
 
 ### 🧪 Testing
 
+- Qualify the local synchronous Runtime through Storage's current Wasm library,
+  qualification canister and benchmark examples.
+  [Platform #52 — Retire the pinned Storage runtime source migration](https://github.com/dragginzgame/ic-platform/issues/52)
 - Qualify the local Runtime through Auth's unchanged installed fixture,
   retaining rollback, callback, revocation and stopped-upgrade coverage.
   [Platform #49 — Exercise current Auth callers and retire the pinned adapters](https://github.com/dragginzgame/ic-platform/issues/49)

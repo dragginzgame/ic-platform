@@ -194,10 +194,10 @@ The relevant settings and comparison source files are unchanged from that commit
 Query's working tree additionally selects registry Protocol 0.2.3 and Types
 0.21.1; that dependency migration is still dirty and is not claimed as delivered.
 
-`make qualify-query-settings` freezes all tracked/nonignored source into isolated
-storage, records every file hash, checks the locked registry selections and
-verifies the original source remains unchanged after testing. The current
-inventory hash is `707c7688551f16f60a91643efa055017bc2f7dcb15e1c50e90a03f1e9afb6216`.
+The historical settings run recorded the full source inventory at
+`707c7688551f16f60a91643efa055017bc2f7dcb15e1c50e90a03f1e9afb6216`.
+Current settings checks are part of the
+[Query candidate and archive qualification](query-hard-cut.md#current-query-qualification).
 Evidence: `target/query-settings/1794848337307/verified.json`.
 
 All ten focused settings/library/comparison/CLI tests and topology/CLI Clippy

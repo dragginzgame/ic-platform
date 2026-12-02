@@ -2,15 +2,14 @@
 // Only disposable validation inputs live below target/; no sibling is modified.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import {toolingVersion} from '../tooling-selection.mjs';
+import {digest, freezeConsumer, patchCargoSources, verifyCargoSources} from '../consumer-source.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const source = resolve(process.env.AUTH_SOURCE ?? resolve(root, '../ic-auth'));
-const revision = 'b78991e9833320692921bf766e51ad361c9c8c4d';
+const revision = '5c242bdda39e4b4a6acef560ab6b479ba7b615d2';
 const run = (command, args, cwd = root) => {
   const result = spawnSync(command, args, { cwd, encoding: 'utf8', timeout: 300000,
     maxBuffer: 16 * 1024 * 1024, env: { ...process.env,
@@ -25,65 +24,84 @@ const run = (command, args, cwd = root) => {
   if (result.stderr) process.stderr.write(result.stderr);
   return result.stdout;
 };
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const metadata = JSON.parse(run('cargo', ['metadata', '--locked', '--no-deps', '--format-version', '1']));
 const product = metadata.packages.find(p => p.name === 'ic-platform-types');
 assert(product);
-// A fresh directory preserves all failed and completed attempts for inspection.
-const output = resolve(root, `target/types-auth/${Date.now()}-${process.pid}`);
-assert(!existsSync(output));
-mkdirSync(output, { recursive: true });
-console.log(`Evidence: ${output}`);
-const tree = run('git', ['rev-parse', `${revision}:crates/ic-auth-protocol-types`], source).trim();
-run('git', ['archive', '--format=tar', `--output=${output}/auth.tar`, revision,
-  'Cargo.toml', 'LICENSE.md', 'crates/ic-auth-protocol-types/Cargo.toml',
-  'crates/ic-auth-protocol-types/src'], source);
-run('tar', ['-xf', `${output}/auth.tar`, '-C', output]);
+const {output, workspace, sourceSha256} = freezeConsumer('types-auth', source, revision);
+const auth = 'ic-auth-protocol-types';
+const authPackage = join(workspace, 'crates', auth);
+const tree = run('git', ['rev-parse', `${revision}:crates/${auth}`], source).trim();
 run('cargo', ['package', '--locked', '-p', 'ic-platform-types']);
-const archive = resolve(root, `target/package/ic-platform-types-${product.version}.crate`);
+const archive = join(root, 'target', 'package', `ic-platform-types-${product.version}.crate`);
 run('tar', ['-xf', archive, '-C', output]);
-const extracted = resolve(output, `ic-platform-types-${product.version}`);
-// Cargo searches enclosing workspaces even through another workspace's exclude.
-// Add only an isolation marker to the extracted normalized manifest. The archive
-// bytes, source, dependency selections and features remain unchanged.
-writeFileSync(`${extracted}/Cargo.toml`, `${readFileSync(`${extracted}/Cargo.toml`, 'utf8')}\n[workspace]\n`);
-const originalRoot = readFileSync(`${output}/Cargo.toml`, 'utf8');
-const lintStart = originalRoot.indexOf('[workspace.lints.cargo]');
-assert(lintStart > 0);
-// The source manifest alone changes dependency selection; Rust remains exact.
-writeFileSync(`${output}/Cargo.toml`, `[workspace]\nmembers = ["crates/ic-auth-protocol-types"]\nexclude = ["ic-platform-types-${product.version}"]\nresolver = "3"\n\n[workspace.package]\nedition = "2024"\nrust-version = "1.100.0"\nlicense-file = "LICENSE.md"\n\n[workspace.dependencies]\nic-platform-types = { path = ${JSON.stringify(extracted)}, version = "=${product.version}", default-features = false }\ntoko-tooling = "=${toolingVersion}"\n\n${originalRoot.slice(lintStart)}`);
-const manifest = `${output}/crates/ic-auth-protocol-types/Cargo.toml`;
-writeFileSync(manifest, `${readFileSync(manifest, 'utf8')}\n[[bin]]\nname = "types-boundary"\npath = ${JSON.stringify(resolve(root, 'qualification/types-auth/tests.rs'))}\n`);
+const extracted = join(output, `ic-platform-types-${product.version}`);
+const extractedManifest = join(extracted, 'Cargo.toml');
+// Keep the extracted manifest independent of enclosing workspace discovery.
+appendFileSync(extractedManifest, '\n[workspace]\n');
+
+const candidate = {'ic-platform-types': extracted};
+patchCargoSources(workspace, candidate);
+const consumerLock = join(workspace, 'Cargo.lock');
+const originalConsumerLock = digest(consumerLock);
+run('cargo', ['update', '-p', 'ic-platform-types'], workspace);
+
+const witness = join(output, 'witness');
+mkdirSync(witness);
+patchCargoSources(witness, candidate);
+writeFileSync(join(witness, 'Cargo.toml'), `[package]
+name = "types-auth-boundary"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+ic-auth-protocol-types = { path = ${JSON.stringify(authPackage)} }
+ic-platform-types = { path = ${JSON.stringify(extracted)}, default-features = false }
+
+[features]
+principal-self-authenticating = ["ic-auth-protocol-types/principal-self-authenticating"]
+
+[[bin]]
+name = "types-boundary"
+path = ${JSON.stringify(join(root, 'qualification', 'types-auth', 'tests.rs'))}
+`);
 for (const target of [[], ['--target', 'wasm32-unknown-unknown']]) {
   run('cargo', ['clippy', '--locked', '--manifest-path', `${extracted}/Cargo.toml`,
     '--all-features', '--all-targets', ...target, '--', '-D', 'warnings'], output);
 }
 run('cargo', ['test', '--locked', '--manifest-path', `${extracted}/Cargo.toml`, '--all-features'], output);
-// Resolve only the isolated candidate graph, then keep every check locked.
-run('cargo', ['generate-lockfile'], output);
-const graph = JSON.parse(run('cargo', ['metadata', '--locked', '--format-version', '1'], output));
-const types = graph.packages.filter(p => p.name === 'ic-platform-types');
-assert.equal(types.length, 1);
-assert.equal(types[0].manifest_path, `${extracted}/Cargo.toml`);
-assert.equal(types[0].version, product.version);
+// Keep the Auth workspace intact and test the independently owned crossing
+// from a separate package using the same extracted Types package.
+run('cargo', ['generate-lockfile'], witness);
+const expected = {'ic-platform-types': extractedManifest, [auth]: join(authPackage, 'Cargo.toml')};
+for (const directory of [workspace, witness]) {
+  const {packages} = JSON.parse(run('cargo', ['metadata', '--locked', '--format-version', '1'], directory));
+  const versions = verifyCargoSources(packages, expected, 'candidate');
+  assert.equal(versions['ic-platform-types'], product.version);
+}
 const results = [];
 for (const feature of [false, true]) {
   const flags = feature ? ['--features', 'principal-self-authenticating'] : [];
   for (const target of [[], ['--target', 'wasm32-unknown-unknown']]) {
-    run('cargo', ['clippy', '--locked', '-p', 'ic-auth-protocol-types',
-      '--lib', '--bin', 'types-boundary', ...flags, ...target, '--', '-D', 'warnings'], output);
+    run('cargo', ['clippy', '--locked', '-p', auth, '--lib', ...flags, ...target,
+      '--', '-D', 'warnings'], workspace);
+    run('cargo', ['clippy', '--locked', '--bin', 'types-boundary', ...flags, ...target,
+      '--', '-D', 'warnings'], witness);
   }
-  run('cargo', ['run', '--locked', '-p', 'ic-auth-protocol-types', '--bin', 'types-boundary', ...flags], output);
-  run('cargo', ['build', '--locked', '-p', 'ic-auth-protocol-types', '--bin', 'types-boundary',
-    '--release', '--target', 'wasm32-unknown-unknown', ...flags], output);
-  const bytes = readFileSync(`${output}/target/wasm32-unknown-unknown/release/types-boundary.wasm`);
-  const module = new WebAssembly.Module(bytes);
+  run('cargo', ['run', '--locked', '--bin', 'types-boundary', ...flags], witness);
+  run('cargo', ['build', '--locked', '--bin', 'types-boundary',
+    '--release', '--target', 'wasm32-unknown-unknown', ...flags], witness);
+  const wasm = join(witness, 'target', 'wasm32-unknown-unknown', 'release', 'types-boundary.wasm');
+  const module = new WebAssembly.Module(readFileSync(wasm));
   assert.deepEqual(WebAssembly.Module.imports(module), []);
   assert.equal(new WebAssembly.Instance(module).exports.main(0, 0), 0);
-  results.push({ feature, wasm_sha256: hash(bytes) });
+  results.push({feature, wasm_sha256: digest(wasm)});
 }
-const evidence = { source: revision, consumer_tree: tree, types: product.version,
-  archive_sha256: hash(readFileSync(archive)), lock_sha256: hash(readFileSync(`${output}/Cargo.lock`)),
-  rust: run('rustc', ['-V']).trim(), node: process.version, results };
-writeFileSync(`${output}/evidence.json`, `${JSON.stringify(evidence, null, 2)}\n`);
+const evidence = {source: revision, sourceSha256, consumer_tree: tree, types: product.version,
+  archive_sha256: digest(archive), originalConsumerLock, consumerLock: digest(consumerLock),
+  witnessLock: digest(join(witness, 'Cargo.lock')),
+  rust: run('rustc', ['-V']).trim(), node: process.version, results};
+writeFileSync(join(output, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
 console.log(JSON.stringify(evidence, null, 2));

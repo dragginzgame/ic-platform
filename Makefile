@@ -52,7 +52,7 @@ help:
 	  'qualify-canister-signature-observed  Capture and authenticate replica signatures' \
 	  'qualify-canister-signature-wasm  Replay observed signatures on native and Wasm' \
 	  'qualify-auth-consumer  Exercise isolated Auth issuer policy on native and Wasm' \
-	  'qualify-types-auth-archive  Test packaged Types through pinned Auth passive source' \
+	  'qualify-types-auth-archive  Test packaged Types through current Auth protocol types' \
 	  'qualify-platform-wasm  Execute certificate authentication and refusals in Wasm' \
 	  'qualify-platform-observed  Verify replica-issued certificates through public APIs' \
 	  'qualify-types          Test and check local Principal and Account identities' \
@@ -70,7 +70,7 @@ help:
 	  'qualify-runtime-timer  Execute timer roots, trap cleanup and version observations' \
 	  'qualify-auth-runtime   Test current Auth callers in PocketIC' \
 	  'qualify-runtime-raw    Check synchronous system ABI and installed behavior' \
-	  'qualify-storage-runtime  Compile pinned Storage against synchronous Runtime' \
+	  'qualify-storage-runtime  Compile current Storage against synchronous Runtime' \
 	  'qualify-http-request   Check bounded management GET argument encoding' \
 	  'upgrade-help / check-upgrade-tooling  Preview operator usage or test failure handling' \
 	  'install-ci-tools       Prepare pinned Linux workflow/security tools' \
@@ -420,7 +420,7 @@ qualify-auth-consumer: qualification-tooling-check
 	$(ENGINE_WASM_ENV) cargo build --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features auth-consumer --bin auth-admission --release --target wasm32-unknown-unknown --target-dir target/platform-certificate-wasm
 	node qualification/platform-certificate-wasm.mjs auth-admission
 
-.PHONY: qualify-platform-crypto qualify-auth-crypto qualify-query-settings
+.PHONY: qualify-platform-crypto qualify-auth-crypto
 qualify-platform-crypto: qualification-tooling-check
 	cargo clippy --locked -p ic-platform --no-default-features --features ed25519,ecdsa --all-targets -- -D warnings
 	cargo clippy --locked -p ic-platform --no-default-features --features ed25519,ecdsa --target wasm32-unknown-unknown -- -D warnings
@@ -433,9 +433,6 @@ qualify-platform-crypto: qualification-tooling-check
 
 qualify-auth-crypto:
 	node qualification/auth-consumer.mjs crypto
-
-qualify-query-settings:
-	node qualification/query-settings.mjs
 
 .PHONY: qualify-release release-publication-admission
 qualify-release: qualification-tooling-check ic-tools-check

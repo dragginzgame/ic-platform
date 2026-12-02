@@ -3,6 +3,14 @@
 Release group: `types`. Covered package: `ic-platform-types`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.21.7] - Unreleased
+
+### 🧪 Testing
+
+- Check the packaged Types crate against Auth's current passive protocol types
+  on native and standalone Wasm, with and without self-authentication.
+  [Platform #53 — Use current Auth protocol types for the packaged Types check](https://github.com/dragginzgame/ic-platform/issues/53)
+
 ## [0.21.6] - 2026-11-26
 
 ### 🚀 Performance
