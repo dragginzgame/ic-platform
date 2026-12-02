@@ -7,6 +7,9 @@ import {dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const receiptFields = [
+  'audit', 'catalog', 'commit', 'host', 'log_sha256', 'rust', 'targets', 'types_catalog',
+];
 
 export function releaseCatalog(root = process.cwd()) {
   const catalog = readFileSync(join(root, 'ci/release-profiles.json'));
@@ -31,8 +34,9 @@ export function releaseCatalog(root = process.cwd()) {
 export function validateQualificationReceipt(receipt, output, {
   root = process.cwd(), commit, rust, validateAudit = validateReleaseAudit,
 } = {}) {
+  assert.deepEqual(Object.keys(receipt ?? {}).sort(), receiptFields,
+    'invalid qualification receipt fields; run make qualify-release');
   const catalog = releaseCatalog(root);
-  assert.equal(receipt.schema, 2, 'regenerate release receipt');
   assert.equal(receipt.commit, commit);
   assert.equal(receipt.rust, rust);
   assert.equal(receipt.host, `${process.platform}/${process.arch}`);
@@ -61,7 +65,7 @@ export function qualifyRelease({root = process.cwd(), output, execute = spawnSyn
   mkdirSync(dirname(output), {recursive: true});
   mkdirSync(output);
   const receiptPath = join(output, 'receipt.json');
-  const receipt = {schema: 2, commit, catalog: catalog.catalog, types_catalog: catalog.types_catalog,
+  const receipt = {commit, catalog: catalog.catalog, types_catalog: catalog.types_catalog,
     rust: run('rustc', ['-V']).trim(), host: `${process.platform}/${process.arch}`, targets: catalog.targets};
   console.log(`Release qualification: ${output}`);
   const started = performance.now();

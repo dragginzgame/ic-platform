@@ -607,12 +607,12 @@ still performs fresh real audits of both locks and validates their evidence;
 Changing either catalog invalidates existing receipts.
 
 `make qualify-release` runs the full serial catalog for every candidate.
-Schema-2 receipts bind the complete ordered target list and one retained
+The unversioned receipt binds the complete ordered target list and one retained
 `qualification.log`, both catalog hashes, exact commit, compiler/host and the
 existing fresh audit evidence. The collector writes a receipt only after success
 and final clean-source admission. `timings.json` records audit, qualification and
-total elapsed time. Schema-1 and scoped schema-3 receipts are historical.
-Changed source/catalog/compiler/host, missing/tampered logs or invalid audit
+total elapsed time. Regenerate existing receipts with `make qualify-release`
+for the current inputs. Changed source/catalog/compiler/host, missing/tampered logs or invalid audit
 evidence require a fresh full run; there is no partial-success resume.
 
 Workspace and extracted-archive checks remain distinct: Cargo normalizes package

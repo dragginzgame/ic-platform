@@ -67,21 +67,25 @@ for (const fault of ['dirty', 'audit', 'protocol', 'changed']) {
       assert(!readFileSync(join(f.root, 'dispatch'), 'utf8').includes('platform'));
     }
     const recovered = fixture(t);
-    assert.equal(qualifyRelease(recovered).schema, 2);
+    const receipt = qualifyRelease(recovered);
+    validateQualificationReceipt(receipt, recovered.output, {...recovered, commit: source, rust: 'rustc fixture'});
   });
 }
-for (const fault of ['legacy', 'retired-schema', 'source', 'compiler', 'host', 'catalog', 'types', 'targets', 'log', 'missing-log']) {
+for (const fault of ['missing-field', 'extra-field', 'source', 'compiler', 'host',
+  'catalog', 'types', 'targets', 'target-order', 'audit', 'log', 'missing-log']) {
   test(`publication receipt rejects ${fault} changes`, t => {
     const f = fixture(t);
     const receipt = qualifyRelease(f);
-    if (fault === 'legacy') delete receipt.schema;
-    if (fault === 'retired-schema') receipt.schema = 3;
+    if (fault === 'missing-field') delete receipt.host;
+    if (fault === 'extra-field') receipt.unexpected = true;
     if (fault === 'source') receipt.commit = 'b'.repeat(40);
     if (fault === 'compiler') receipt.rust = 'other';
     if (fault === 'host') receipt.host = 'other';
     if (fault === 'catalog') appendFileSync(join(f.root, 'ci/release-profiles.json'), '\n');
     if (fault === 'types') appendFileSync(join(f.root, 'ci/types-release-profiles.json'), '\n');
     if (fault === 'targets') receipt.targets.pop();
+    if (fault === 'target-order') receipt.targets.reverse();
+    if (fault === 'audit') receipt.audit.fixture = false;
     if (fault === 'log') appendFileSync(join(f.output, 'qualification.log'), 'tampered');
     if (fault === 'missing-log') rmSync(join(f.output, 'qualification.log'));
     assert.throws(() => validateQualificationReceipt(receipt, f.output, {...f, commit: source, rust: 'rustc fixture'}));

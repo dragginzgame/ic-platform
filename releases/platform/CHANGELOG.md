@@ -10,6 +10,9 @@ Return to the [group index](../../CHANGELOG.md).
 - Remove the unused qualification helper that rewrote tooling pins in staged
   consumer manifests.
   [Platform #54 — Delete the unused qualification tooling-selection helper](https://github.com/dragginzgame/ic-platform/issues/54)
+- Use one unversioned release qualification receipt and regenerate it from the
+  full catalog and fresh audit evidence.
+  [Platform #55 — Hard-cut the release qualification receipt](https://github.com/dragginzgame/ic-platform/issues/55)
 
 ## [0.35.2] - 2026-12-01
 
