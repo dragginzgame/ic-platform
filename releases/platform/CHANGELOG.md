@@ -5,6 +5,12 @@ Return to the [group index](../../CHANGELOG.md).
 
 ## [0.35.3] - Unreleased
 
+### 📚 Documentation
+
+- Lead with published crate selection and the current release procedure.
+  Preserve comparison receipts in the qualification handoff and release history.
+  [Platform #56 — Put current Platform usage and release instructions first](https://github.com/dragginzgame/ic-platform/issues/56)
+
 ### 🧹 Cleanup
 
 - Remove the unused qualification helper that rewrote tooling pins in staged

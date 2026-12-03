@@ -1,37 +1,44 @@
 # IC Platform
 
-IC Platform supplies explicit identity, execution, external-format and authenticated
-evidence boundaries for Internet Computer applications. The rebuild preserves
-required external bytes, security checks and resource refusals while deliberately
-replacing legacy Rust APIs. It is a hard cut: no legacy decoder or compatibility
-facade is selected in product graphs.
+IC Platform provides Rust crates for Internet Computer identities, canister
+execution, bounded protocol codecs, and authenticated reads.
 
-Start with [the architecture and acceptance plan](docs/DESIGN.md),
-[consumer contracts](docs/requirements.md) and [development commands](docs/development.md).
-GitHub owns issue status; qualification documents retain source-bound evidence.
+[Architecture and design](docs/DESIGN.md) ·
+[Consumer contracts](docs/requirements.md) ·
+[Qualification handoff](docs/qualification/README.md)
 
-## Published scope
+## Choose a published crate
 
-The latest recorded release is Platform 0.35.2 / Protocol 0.3.12, alongside
-Types 0.21.6 and Runtime/macros/guard 0.23.31. See the
-[release and archive verification record](docs/releases.md)
-and independent [group changelogs](CHANGELOG.md). Private qualification packages
-remain outside product release groups. Publication does not establish every
-consumer's production migration or completion of the entire design.
-
-| Owner | Implemented capabilities | Evidence |
+| Crate | Use it for | Contract |
 | --- | --- | --- |
-| Types | Canonical Principal, Account/Subaccount, byte/text/Serde admission and opt-in self-authentication | [Types consumer qualification](docs/qualification/types-consumer.md) |
-| Runtime | Consuming call preparation, one-way/awaited transport, one method-attached executor, query/update/lifecycle exports, explicit guard/codec/reply composition, system observations, certification, raw operations, memory/cycles and timer roots | [Installed lifecycle](docs/qualification/runtime-installed.md), [Auth execution](docs/qualification/runtime-auth.md), [timer boundary](docs/qualification/runtime-timers.md), [Storage boundary](docs/qualification/runtime-storage.md) |
-| Protocol | Bounded selected Cloud Engine/Registry, management/snapshot/chunk, ledger/CMC/Caffeine, SNS/ICRC and HTTP request formats; decode capability does not require Encode | [Contract map](docs/requirements.md), [snapshot profile](docs/qualification/management-snapshots.md), [Canic management](docs/qualification/canic-management.md), [SNS](docs/qualification/sns-neurons.md) |
-| Platform | Strict untrusted certificate decoding, explicit authentication, canister signatures, upstream crypto adapters, authenticated native reads, ingress admission, signed/anonymous prepared transport and original-request recovery | [Certificate boundary](docs/qualification/platform-certificate.md), [Auth crypto](docs/qualification/auth-crypto.md), [Query](docs/qualification/query-hard-cut.md), [signed transport](docs/qualification/blob-suppliers.md), [anonymous transport](docs/qualification/anonymous-and-blob-codecs.md) |
+| `ic-platform-types` 0.21.6 | Canonical `Principal`, `Account`, and `Subaccount` values and byte/text conversions | [Types qualification](docs/qualification/types-consumer.md) |
+| `ic-platform-runtime` 0.23.31 | Canister entrypoints, system calls, timers, and inter-canister calls | [Installed Runtime qualification](docs/qualification/runtime-installed.md) |
+| `ic-platform-protocol` 0.3.12 | Bounded management, ledger, Registry, and other supported wire codecs | [Consumer contracts](docs/requirements.md) |
+| `ic-platform` 0.35.2 | Certificate and signature verification, authenticated native reads, and signed or anonymous ingress | [Certificate qualification](docs/qualification/platform-certificate.md) |
 
-Defaults remain empty. Protocol has no Runtime dependency; Platform has no
-Protocol or Runtime dependency. Runtime's macros and singleton guard belong to
-its coordinated release group. Public crossings require one canonical Types
-source identity and one executor; equal versions from different Cargo sources
-are not the same type identity. Qualification and native-only oracle tools stay
-outside product graphs.
+Enable features for the capabilities you use. Default features are empty.
+Runtime's `entrypoint-macros` feature selects `ic-platform-macros` 0.23.31. The
+coordinated Runtime group also includes `ic-platform-runtime-guard` 0.23.31.
+Use one Cargo source identity for Types and one Runtime executor across public
+type and execution boundaries. Protocol is independent of Runtime, and Platform
+is independent of Protocol and Runtime. Qualification packages are private.
+
+## Development
+
+This checkout selects Rust 1.100.0 and Toko Tooling 0.47.3. Run
+`make install-tools tools-check`, then use the focused checks for the surface
+you changed. CI covers Linux x86-64 and Apple Silicon.
+
+[Development guide](docs/development.md) · [Contributing](CONTRIBUTING.md)
+
+## Releases
+
+Types, Protocol, Platform, and the coordinated Runtime group release
+independently. The release guide covers group selection, clean-source
+qualification, publication, and registry verification.
+
+[Release procedure](docs/releases.md#current-release-procedure) ·
+[Group changelogs](CHANGELOG.md)
 
 ## Security and execution contracts
 
@@ -64,49 +71,3 @@ The supported upgrade workflow is **stop → wait for Stopped → upgrade → st
 Callbacks drain before installation; suspended futures and callback IDs remain
 heap-local. Runtime adds no live-call reconstruction or automatic retry.
 Use the checkout-local ICP CLI 1.9.0. See the [operator workflow](docs/development.md#canister-upgrades).
-
-## Consumer and legacy comparison evidence
-
-The recorded actual Auth fixture passes native and installed qualification without
-legacy Platform. Query's isolated registry-backed caller and packaged corpus pass
-without Agent or the old Platform dependency. These supplier fixtures do not
-establish downstream delivery; their exact source and host limits are linked above.
-
-Backup reports a complete local production port, including 20-MiB capture/restore,
-interrupted transfers and offline recovery. Its remaining direct test-only
-Candid/SDK dependencies are a separate fixture-ownership obligation in
-[Backup #2](https://github.com/dragginzgame/ic-backup/issues/2); Platform #11 is complete.
-Blob reports actual adoption of the selected codecs and signed transport.
-Canic also records local adoption and installed anonymous deployment/recovery/upgrade
-acceptance, closing [#25](https://github.com/dragginzgame/ic-platform/issues/25).
-Its retained runs do not establish delivery or qualify subsequent working-tree changes.
-The Platform hard cut removed the Agent and derivation dependencies from the
-current graph. The remaining older selection belongs to legacy `ic-crates`.
-[Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
-
-The source-review baseline is legacy commit
-`c24e3a59583eabcf5b6bb87987269c13a209a51f`. Historical
-[EngineView heap comparisons](docs/qualification/engine-view-heap.md) showed one
-fewer allocation per selected workload, saving 32–72 requested bytes. The
-[paired Wasm probe](docs/qualification/engine-view-wasm.md) showed a 1,693-byte
-code-section increase. These are bounded historical measurements, not a current
-whole-product speed or deployed-size comparison. Size acceptance is undecided;
-contribution analysis remains deferred. Required correctness checks stay intact.
-
-## Development and delivery
-
-Rust 1.100.0 and Toko Tooling 0.47.3 are selected by the repository. Run
-`make install-tools tools-check` for admitted tools. Linux x86-64 and Apple Silicon
-run the installed transport checks with ICP CLI 1.9.0. Both hosts also run the Blob native/Wasm
-codec checks. Configured
-coverage is not a claim that the latest hosted run passed.
-
-The source-bound qualification plan, clean-source receipt, packaged/archive
-checks and registry readback remain required. Fresh isolated RustSec audits cover
-both lockfiles and bind their exact evidence into publication admission. See
-[development](docs/development.md) and [release evidence](docs/releases.md).
-Hosted CI is asynchronous and is not awaited for deployment.
-
-Sibling checkouts remain read-only unless separately authorized. Production
-consumer migration, application authorization, scheduling, storage allocation,
-trust-root discovery and business retry policy remain with their owners.

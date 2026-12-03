@@ -1,11 +1,40 @@
-# Initial crates.io deployment
+# Releases
 
-Current delivery uses the [qualification/publication flow](development.md#qualification-and-publication-flow--platform-26).
-Run final-source qualification once and then the supported `publish` adapter
-once per package; `publish-check` is an optional separate preflight. Historical
-dry-run/upload records below describe the commands actually used at the time.
+[Published packages](../README.md#choose-a-published-crate) ·
+[Group changelogs](../CHANGELOG.md) ·
+[Release history](#release-history)
 
-## Toko Tooling 0.47.3 and qualification cleanup
+## Current release procedure
+
+1. Select the affected group in [the release catalog](../ci/cargo-release-groups.json).
+   Give Types, Protocol, Platform, and the coordinated Runtime group their own
+   versions and changelog entries. For documentation or tooling changes whose
+   package contents and public dependency requirements are unaffected, run the
+   focused checks and deliver the source to GitHub.
+2. Prepare the selected release versions and changelogs together with the
+   corresponding manifests and locks. From the exact clean release commit,
+   run `make qualify-release` once. Use the `RELEASE_RECEIPT` path it prints.
+   The receipt binds both fresh lockfile audits and the complete qualification
+   catalog to the source, compiler, and host.
+3. Deliver the qualified commit and its annotated group tag to GitHub. Use
+   `make publish RELEASE_GROUP=… PACKAGE=… RELEASE_RECEIPT=…` once per package.
+   In a Runtime release, publish the guard and macros before Runtime. The
+   optional `make publish-check` performs a separate dry run.
+4. Independently compare the registry index checksum and downloaded archive
+   against the admitted package and tagged source. If upload status is uncertain,
+   reconcile the retained attempt with the registry before retrying.
+
+See [qualification and publication details](development.md#qualification-and-publication-flow--platform-26)
+for prerequisites, evidence, and recovery. Hosted CI reports its results separately.
+
+## Release history
+
+These entries record completed releases and maintenance batches with their
+original qualification, publication, and readback evidence.
+
+### Toko Tooling 0.47.3 and qualification cleanup
+
+**2 December 2026**
 
 This source-only delivery installs Toko Tooling 0.47.3 in both workspaces.
 The publication adapter supplies verification hooks with the mode and the
@@ -14,7 +43,9 @@ unused staged-manifest tooling-pin helper removed.
 [Toko Tooling #409 — Publication verification context](https://github.com/dragginzgame/toko-tooling/issues/409)
 · [Platform #54 — Delete the unused qualification tooling-selection helper](https://github.com/dragginzgame/ic-platform/issues/54)
 
-## Consumer qualification and Toko Tooling 0.47.2
+### Consumer qualification and Toko Tooling 0.47.2
+
+**2 December 2026**
 
 The maintenance batch installs Toko Tooling 0.47.2 and exercises unchanged
 Query, Storage and Auth source in the affected qualification gates. Query
@@ -31,7 +62,9 @@ only in the Toko Tooling dev pin and the compatible `sha2` lock selection
 already delivered to the workspace with Platform 0.35.2. The batch is GitHub
 source delivery. Product versions stay at their published values.
 
-## Platform 0.35.2
+### Platform 0.35.2
+
+**1 December 2026**
 
 Published Platform from `79c2e7038e1ddff345d1aac34e6b4c52f8222a66`. The
 normalized manifest requires Types 0.21.6 or a compatible later version. The
@@ -52,7 +85,9 @@ tagged Git commit and VCS package path. Registry SHA-256
 `ca45a4286cadb593524125bfa78d704d1e0febc6dce25526968904916a6b28a3`.
 [Platform tag](https://github.com/dragginzgame/ic-platform/tree/platform-v0.35.2)
 
-## Runtime 0.23.31
+### Runtime 0.23.31
+
+**1 December 2026**
 
 Published compile-time `usize` expressions for query and update `max_bytes`
 limits from `8281576d66401c1d9e2b61a5dd83dc6b02bd0096`. The generated
@@ -72,7 +107,9 @@ commit and VCS package path.
 | ic-platform-macros | `029340d2d1f5c6c9e879b9267024c51fbb37a4d2c27b9431a8a24aa72e962c1b` |
 | ic-platform-runtime | `3bb4311fae29e97e578c1fe0fc48736f1a0439b62b2eda15ef4af16db6f8b96b` |
 
-## Protocol 0.3.12 and Runtime 0.23.30
+### Protocol 0.3.12 and Runtime 0.23.30
+
+**30 November 2026**
 
 Published the bounded management Candid codecs and opt-in Runtime adapter for
 threshold Ed25519 from `d0f9734d30ebfbfd2c884a3f96e122141c77a99d`.
@@ -92,7 +129,7 @@ and VCS package path. [Protocol tag](https://github.com/dragginzgame/ic-platform
 | ic-platform-macros | `0b70ad385f50365a66eaa529d7b475e226c0705c7dbe82f196222d9ab8784a5c` |
 | ic-platform-runtime | `9aa06937f4b0335e35e4d0142b5964df3bc1afaafa6507990ea890f8876b5ece` |
 
-## Runtime 0.23.29
+### Runtime 0.23.29
 
 Published the opt-in ICP ledger balance client from
 `de5e2dbd3dc1414e4ba9ea55f6d32629861e86f3` with Toko Tooling 0.46.9.
@@ -111,7 +148,7 @@ feature. [Runtime tag](https://github.com/dragginzgame/ic-platform/tree/runtime-
 | ic-platform-macros | `12d10d250b16fa9d86e04ae1d92e1ca342d7b02b1d91f42a4ef1ce813c99baec` |
 | ic-platform-runtime | `c189d24f34216d93c5acf8bcd3c28dc7dc6046d704bf538b461c19569450d2f7` |
 
-## Runtime 0.23.28
+### Runtime 0.23.28
 
 Published the automatic update wrapper cleanup from
 [the Runtime 0.23.28 tag](https://github.com/dragginzgame/ic-platform/tree/runtime-v0.23.28).
@@ -126,7 +163,7 @@ source commit.
 | ic-platform-macros | `5b383f7936bcc264a763f207d3cc74ee59418417fe32e232a928870d1b5ce85d` |
 | ic-platform-runtime | `551f3e159be2a705e5582a9f16fa097b836d3537972ab310e797d633a693c47d` |
 
-## Types 0.21.6
+### Types 0.21.6
 
 Published the bounded Base32 codec for Principal text and Account checksums
 from `6f2b2669a068d1d3ea71afec0b551997945c4aef` with Toko Tooling 0.46.5.
@@ -149,7 +186,7 @@ bytes and 26,102 code section payload bytes. Its SHA-256 is
 `e80869588b94cbcec34ad409e199e418e91cf5c048c2378568377260977098be`.
 [Runtime text size and compatibility](qualification/types-principal.md#runtime-text-size-and-compatibility--2026-11-26)
 
-## Protocol 0.3.11
+### Protocol 0.3.11
 
 Published the bounded ICP transfer and CMC notification codecs for
 [Platform #43](https://github.com/dragginzgame/ic-platform/issues/43) from
@@ -162,7 +199,9 @@ source and package path. Registry SHA-256 was
 `fbbc0ec85800bfaeb3d2483433c4d26d02d46702573b9b71e0a5ba05cec1ccdb`.
 [Protocol tag](https://github.com/dragginzgame/ic-platform/tree/protocol-v0.3.11)
 
-## Types 0.21.5, Protocol 0.3.10, Runtime 0.23.27 and Platform 0.35.1
+### Types 0.21.5, Protocol 0.3.10, Runtime 0.23.27 and Platform 0.35.1
+
+**25 November 2026**
 
 Published the six crates from commit `02f3f9d42ad6e191523eb4ae947e129f5b564450`
 with Toko Tooling 0.46.4. All 58 Linux qualification targets passed. Fresh
@@ -182,7 +221,9 @@ matched the local archive, registry checksum, tagged commit and package path.
 | ic-platform-runtime | 0.23.27 | `54d94d66be307c67deb2063d1e735e781e614a26d8ec0f13ba97092a03ebb788` |
 | ic-platform | 0.35.1 | `897a2b545078b7ca4cb3432819afa35161864647537b049f31fc70e5b6dcd61d` |
 
-## Platform 0.35.0 and Runtime 0.23.26
+### Platform 0.35.0 and Runtime 0.23.26
+
+**25 November 2026**
 
 Published both groups from commit `473711acb7fc7c2e63681d7ee4ecf49983ba4f02`
 with Toko Tooling 0.46.3. Platform removes its stable-structures export.
@@ -205,7 +246,7 @@ The Platform registry entry has no stable-structures feature or dependency.
 | ic-platform-runtime | 0.23.26 | `79d2ead82503ba05e1267836ca0c00440abe01351c188918d3c8aa605d0d7f2e` |
 | ic-platform | 0.35.0 | `431a2f96f8214218d7a91e5f62c37d262fd1669be2fcc159decf4d931bb8ca7b` |
 
-## Protocol 0.3.9
+### Protocol 0.3.9
 
 Published `ic-platform-protocol` from
 [tag `protocol-v0.3.9`](https://github.com/dragginzgame/ic-platform/tree/protocol-v0.3.9)
@@ -216,7 +257,7 @@ local package byte for byte, and its VCS record identified the tagged commit
 and `crates/ic-platform-protocol`. The crates.io index and downloaded archive
 agreed on SHA-256 `dcee9139af57d3c82c5f25016e89dd79a30d5701c82a400ef22add04b9193b41`.
 
-## Runtime 0.23.25
+### Runtime 0.23.25
 
 Published the same-subnet creation fee and incoming cycle APIs from
 [tag `runtime-v0.23.25`](https://github.com/dragginzgame/ic-platform/tree/runtime-v0.23.25)
@@ -232,7 +273,7 @@ registry checksum, tagged commit and package path.
 | ic-platform-macros | `44735718678dc109c06671ac4036a62053f6190c6010dd608d5c1e7a197014fa` |
 | ic-platform-runtime | `186742997b9845806c447b095aa4358231ad2daf6963736a5767b005c17ccf5e` |
 
-## Protocol 0.3.8
+### Protocol 0.3.8
 
 Published `ic-platform-protocol` from tag `protocol-v0.3.8` at
 `4ac08dd8ddd502e6a5a90410f00af9e3ea0dc5cd`. All 59 Linux qualification
@@ -241,7 +282,7 @@ and identified the tagged commit and `crates/ic-platform-protocol` in its VCS
 record. Registry SHA-256 was
 `ac5afafd05512480789ef66466bf5c6e9b63d84e47760bed5fa8ead8c59b7cd3`.
 
-## Runtime 0.23.24
+### Runtime 0.23.24
 
 Published the IC clock helpers for [#38](https://github.com/dragginzgame/ic-platform/issues/38)
 from tag `runtime-v0.23.24` at `2161df497774d1d0d2d30b60027c7357c4a8c63b`.
@@ -255,7 +296,7 @@ bytes, registry checksum, tagged commit and package path.
 | ic-platform-macros | `6d56705faf76bf52f293449e2d31306f55b5be8f88fad3468e388fef52c64a80` |
 | ic-platform-runtime | `b8538fe1bdaff5b5ae6196118a29bb42859aa16858485a7cf4b66b7c958561e6` |
 
-## Platform 0.34.19
+### Platform 0.34.19
 
 Published `ic-platform` from tag `platform-v0.34.19` at
 `7d9c3616ceb3e2d752ba44ff9b1abb3db2176273` with Toko Tooling 0.45.23.
@@ -265,7 +306,7 @@ admitted archive byte for byte. Its registry SHA-256 was
 `6372d2e30ba4e84ff47824dd1a4542e88215a18890afd9804fed99525bc35962`,
 and its VCS record identified the tagged commit and `crates/ic-platform`.
 
-## Runtime 0.23.23
+### Runtime 0.23.23
 
 Published the native management and Entropy APIs for
 [issue #34](https://github.com/dragginzgame/ic-platform/issues/34) at tag
@@ -280,7 +321,7 @@ archive, registry checksum, source commit and package path.
 | ic-platform-macros | `cdb5bb90ce8e9bfb8896cca41bda386799bfd5b189f0373027728f5a0e31b810` |
 | ic-platform-runtime | `882feebba07b8aa72b36e16b097e7cf974237848c93716516c8927c85e601b7e` |
 
-## Types 0.21.4
+### Types 0.21.4
 
 Published `ic-platform-types` from tag `types-v0.21.4` at
 `dd4d65a9b82374993a23d277d546ac55144b7209` with Toko Tooling 0.45.21.
@@ -289,7 +330,7 @@ Fresh audits covered both lockfiles. The downloaded crate matched its admitted
 archive, registry checksum, source commit and package path. Its SHA-256 is
 `986979a988616a18e4e4e85bebe838a3142192e54290fcdabbffa1e5c441953b`.
 
-## Runtime 0.23.22 and Toko Tooling 0.45.19
+### Runtime 0.23.22 and Toko Tooling 0.45.19
 
 Published the Runtime group from tag `runtime-v0.23.22` at
 `4d48989b24bb36edda12af1f46f6d8eb1e0861de`. All 59 Linux qualification
@@ -303,7 +344,7 @@ their admitted archives, registry checksums, source commit and package paths.
 | ic-platform-macros | `8b3b45edad46665abedb5cead2c9ff983de108e6e1faab588e8906f655d32167` |
 | ic-platform-runtime | `49ac0af0e78945df40f85dc34a65e47b2a9acd9716354169ecfc1911c6923f2a` |
 
-## Native Runtime and Protocol maintenance release
+### Native Runtime and Protocol maintenance release
 
 Published Runtime 0.23.21 and Protocol 0.3.7 from
 `757ab85f83d6f9b3b2df93eb2394a40ae3dc856f` with Toko Tooling 0.45.18.
@@ -319,7 +360,7 @@ source commit and package path.
 | ic-platform-macros | 0.23.21 | `0809c6a90943bd695a56928c383308a39c21da0445518f4e0a3789f39f82f0fe` |
 | ic-platform-runtime | 0.23.21 | `e9b373427677f7e0077cf0b80dc13121d9abda8fd2fbf17cbe638c25b4fc22f7` |
 
-## Platform 0.34.18
+### Platform 0.34.18
 
 Published `ic-platform` with canonical Types imports from tag `platform-v0.34.18`
 at `6927d99b5d586e54d2711ad9d1f34d0043ffcd02`. All 59 Linux qualification
@@ -329,7 +370,7 @@ archive matched the locally admitted archive, registry checksum, source commit
 and package path. Its SHA-256 is
 `b59c6bf641d9d87b4c7cac1012398998b1f4a6217b81bd580b3c84d421b43a2d`.
 
-## Runtime bounded raw_rand release
+### Runtime bounded raw_rand release
 
 Runtime 0.23.20 is the first published version with the opt-in bounded
 `raw-rand` operation for [issue #33](https://github.com/dragginzgame/ic-platform/issues/33).
@@ -344,7 +385,7 @@ archive, sparse-index checksum, source commit and package path.
 | ic-platform-macros | `dc1dcbf39f447214602a6bad4c55b06e4e4641edc75164b2e6de8a66ceb71721` |
 | ic-platform-runtime | `fff03d6d6cb64dc07512368345b31afdbe78da3653762db594df4b0359b0ec5f` |
 
-## Toko Tooling 0.45.8 and Rust hygiene release
+### Toko Tooling 0.45.8 and Rust hygiene release
 
 Published all six packages on 18 November 2026 from commit
 `2856344360e15e0bf8f7781842dbbe6e5c7cd8ef`. The four annotated group tags
@@ -366,7 +407,7 @@ checksum, tagged source commit and package path. Local evidence is in
 | ic-platform-runtime-guard | 0.23.18 | `d55a56b4aa7dd39d2217d73481899f3b28bb00ca78670b3095917531dd316502` |
 | ic-platform-types | 0.21.3 | `1ebaae959b3a485c68803aa242a967568ed15411208670de5a858da84324dba0` |
 
-## Stable structures export release
+### Stable structures export release
 
 Select Platform 0.34.16 for [Platform #30](https://github.com/dragginzgame/ic-platform/issues/30).
 The optional `stable-structures` feature directly re-exports upstream 0.7.2 with
@@ -419,7 +460,7 @@ on verified supplier publication. Next: Storage selects 0.34.16 with defaults
 disabled and `stable-structures` enabled, verifies a single upstream 0.7.2 and
 runs its installed upgrade/rollback acceptance. No sibling migration is claimed.
 
-## Tooling-only release-flow follow-up — 17 November 2026
+### Tooling-only release-flow follow-up — 17 November 2026
 
 Remove `check-release-evidence` and the Types `publication-refusals` profile
 from routine release qualification. CI and affected-tooling work retain the
@@ -436,7 +477,7 @@ remains the current release. Pre-existing bytes 1.12.2 lock updates and the
 qualification registry Platform refresh remain local and outside this delivery.
 Focused evidence: `target/deploy-flow-followup/checks.log`.
 
-## Independent status admission and qualification-flow release
+### Independent status admission and qualification-flow release
 
 Select Platform 0.34.15 for [Platform #29](https://github.com/dragginzgame/ic-platform/issues/29)'s
 independent direct-signature status-envelope admission. The parent supplies only
@@ -485,7 +526,7 @@ external signer, followed by [Canic #5](https://github.com/dragginzgame/canic/is
 and Backup integration. [Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
 retains the separate upstream RustSec obligation.
 
-## Exact offline signing and secp256k1 query release
+### Exact offline signing and secp256k1 query release
 
 Select Platform 0.34.14 for issues #28 and #29: explicit secp256k1 signed queries
 and exact offline update/status signing for both Ed25519 and secp256k1. Defaults
@@ -531,7 +572,7 @@ selection/unlocking, followed by Canic #5 integration for Backup. IC DB can
 adopt secp256k1 signed queries and qualify removal of its direct Agent dependency.
 Platform #26 remains the release-flow review; upstream RustSec work stays in #27.
 
-## Runtime test layout release
+### Runtime test layout release
 
 Select coordinated Runtime/macros/guard 0.23.17 after registry review confirmed
 0.23.16 current and 0.23.17 absent on 2026-11-17. The final inline Runtime test
@@ -578,7 +619,7 @@ discovery, empty defaults and exact support-package coupling. Hosted
 were observed once in progress; neither was awaited or claimed passing. Native
 execution remains Linux evidence, and broader product/consumer gates remain separate.
 
-## Compatible dependency requirements release
+### Compatible dependency requirements release
 
 Select Platform 0.34.12, Protocol 0.3.4 and coordinated Runtime/macros/guard
 0.23.16. Product Types requirements now admit compatible `0.21.2` patches;
@@ -631,7 +672,7 @@ and [Types qualification](https://github.com/dragginzgame/ic-platform/actions/ru
 were observed in progress once; neither was awaited or claimed passing. Native
 execution remains Linux evidence; Types itself and siblings were not delivered.
 
-## Capture hash promotion release
+### Capture hash promotion release
 
 Protocol 0.3.3 fixes the capture-status module-hash promotion incompatibility in
 [Platform #11](https://github.com/dragginzgame/ic-platform/issues/11).
@@ -671,7 +712,7 @@ and [Types qualification](https://github.com/dragginzgame/ic-platform/actions/ru
 were observed in progress once; neither was awaited or claimed passing. Native
 execution remains Linux evidence; Backup adoption remains separate.
 
-## Module layout release
+### Module layout release
 
 Select Platform 0.34.11, Protocol 0.3.2 and coordinated Runtime/macros/guard
 0.23.15 for the installed Toko Tooling module-layout rule. Thirteen source modules move
@@ -715,7 +756,7 @@ and [Types qualification](https://github.com/dragginzgame/ic-platform/actions/ru
 were observed in progress once; neither was awaited or claimed passing. Native
 execution remains Linux evidence. Siblings and unchanged Types were not delivered.
 
-## Backup fixture and projection release
+### Backup fixture and projection release
 
 Protocol 0.3.1 supplies the bounded response fixture constructors and separate
 minimal capture-status projection requested in
@@ -765,7 +806,7 @@ proof, supported hosts, source provenance or registry readback. Siblings remain
 read-only. All six product crates are now published; qualification packages remain private.
 See the [complete publication record](qualification/2026-11-16-publication.md).
 
-## Initial Types release selection
+### Initial Types release selection
 
 Types 0.21.1 follows registry 0.20.4 and delivered source 0.21.0. Its patch increment
 identifies changed package metadata/documentation after source delivery. Principal,
@@ -780,7 +821,7 @@ Read-only `cargo owner --list` reported `borovan` on 2026-11-16. Credentials sta
 with Cargo and are never recorded. The first publication selected only `ic-platform-types`, targeting `crates-io`
 with all features. The later roster covers the remaining five packages.
 
-## Qualification and execution
+### Qualification and execution
 
 [The Types profile catalog](../ci/types-release-profiles.json) names the retained
 contract, independent consumer, portable graph, actual archive and Runtime type
@@ -811,7 +852,7 @@ reconciliation before any new attempt. Success still needs independent sparse
 index and archive readback. Types 0.21.1 is now published; its [publication record](qualification/types-0.21.1-publication.md)
 binds the upload and independent registry readback.
 
-## Supplier review
+### Supplier review
 
 The 2026-11-16 direct-supplier review retained crc32fast 1.5.5, data-encoding
 2.11.1, serde 1.0.229, serde_bytes 0.11.19, sha2 0.11.1, serde_json 1.0.154
@@ -835,7 +876,7 @@ checks are separate release obligations, not Types dependencies. The preceding
 source run passed Linux but failed macOS PocketIC server setup; no simulator
 qualification is inferred from the focused Types workflow.
 
-## Remaining groups: independent publication
+### Remaining groups: independent publication
 
 The maintainer subsequently directed publication of every remaining implemented
 product scope and confirmed updated local release rules. This extends independent
@@ -863,7 +904,7 @@ The same registry Types version must be used across public identities. Keep the
 experimental Runtime limits, strict Platform refusals, and selected Protocol
 surface explicit; no removed legacy facade is restored or silently promised.
 
-## Native-read and consumer publication
+### Native-read and consumer publication
 
 Platform 0.34.5 and Protocol 0.2.4 are published from clean source
 `1e92703bc803b81dbe1e3d815fd1077d440d62b4`, with annotated
@@ -908,7 +949,7 @@ remains 0.23.12. Reproduction, full metadata and results are retained at
 fixture remains private; sibling production sources are unchanged. macOS proof
 and the separate Agent signing/derivation obligation remain open.
 
-## Next supplier cohort: 16 November 2026
+### Supplier cohort — 16 November 2026
 
 The selected compatible releases are Types 0.21.2, Runtime/macros/guard 0.23.13,
 Protocol 0.2.5 and Platform 0.34.6. Registry review confirmed their preceding
@@ -931,15 +972,15 @@ or Wasm Store production migrations or the separate Agent crypto obligation.
 The complete local release runner now includes the existing Types profile catalog
 alongside the other product groups. Both catalog hashes are receipt-bound, and
 Types uses the same package/source/remote-tag/registry/archive admission as every
-other selected package. Publish Types first, then the Runtime guard and macros,
-Runtime, Protocol and Platform. Every upload requires independent readback before
-its dependents; hosted CI remains asynchronous and is not awaited.
+other selected package. Publication proceeded with Types first, followed by the Runtime guard, macros,
+Runtime, Protocol and Platform. Each upload was read back independently before
+its dependents. Hosted CI ran asynchronously.
 
 This cohort is now published and independently read back. See the
 [complete supplier publication evidence](qualification/2026-11-16-supplier-publication.md)
 for source/tag identity, checksums, retained attempts and registry-backed Query/Auth results.
 
-## Signed transport and selected protocol release
+### Signed transport and selected protocol release
 
 The 2026-11-16 deployment selects Platform 0.34.7, Protocol 0.2.6 and coordinated
 Runtime/macros/guard 0.23.14, after checking current registry baselines. Types
@@ -966,7 +1007,7 @@ This cohort is now published and independently verified. See the
 [signed supplier publication evidence](qualification/2026-11-16-signed-supplier-publication.md)
 for registry checksums, source tags, complete local qualification and retained attempts.
 
-## External signing and management/ledger release
+### External signing and management/ledger release
 
 The selected compatible releases are Platform 0.34.8 and Protocol 0.2.7.
 Registry checks on 16 November confirmed baselines 0.34.7 and 0.2.6 and absence
@@ -1019,7 +1060,7 @@ affected qualification callers found no new actionable issue. Hosted
 [Types qualification](https://github.com/dragginzgame/ic-platform/actions/runs/43957664311)
 were observed once as in progress; neither was awaited or reported as passing.
 
-## Offline ingress construction release
+### Offline ingress construction release
 
 Platform 0.34.9 adds bounded offline envelope construction for externally supplied
 signatures. Qualification compares against published Platform 0.34.8 and tests the
@@ -1057,7 +1098,7 @@ qualification wiring found no new actionable issue. Hosted
 [Types qualification](https://github.com/dragginzgame/ic-platform/actions/runs/43965577864)
 were observed once in progress; neither was awaited or reported as passing.
 
-## SNS/ICRC supplier and qualification refresh
+### SNS/ICRC supplier and qualification refresh
 
 Protocol 0.2.8 adds the opt-in bounded SNS neuron and independent ICRC display
 metadata codecs for #21. It supports any explicitly selected deployment of the
@@ -1097,7 +1138,7 @@ qualification dependency wiring found no new actionable issue. Hosted
 were observed in progress once; neither was awaited or claimed passing. Native
 execution is Linux evidence, not new macOS qualification.
 
-## Canic management supplier release
+### Canic management supplier release
 
 Select Platform 0.34.10 and Protocol 0.3.0 for #22/#23. Registry review confirmed
 Platform 0.34.9 and Protocol 0.2.8 current and both candidates absent. Platform
@@ -1139,7 +1180,7 @@ queued once; neither was awaited or claimed passing. Native execution remains
 Linux evidence; Canic adoption, its independent root-subnet admission and its
 installed recovery proof remain separate.
 
-## Anonymous transport, Blob codecs and qualification refresh
+### Anonymous transport, Blob codecs and qualification refresh
 
 Select Platform 0.34.13 and Protocol 0.3.5 for supplier issues #25 and #24.
 Qualification adopts registry Platform 0.34.12 and Testkit 0.108.0, including
@@ -1193,9 +1234,9 @@ actionable issue. Hosted [CI](https://github.com/dragginzgame/ic-platform/action
 and [Types qualification](https://github.com/dragginzgame/ic-platform/actions/runs/44070190437)
 were observed once in progress; neither was awaited or claimed passing.
 
-## Release evidence maintenance
+### Release evidence maintenance
 
-The next collector uses Toko Tooling 0.44.11's isolated RustSec preparation helper and
+This maintenance introduced the collector using Toko Tooling 0.44.11's isolated RustSec preparation helper and
 audits both lockfiles before the product catalog. Publication admission binds
 the revision sidecar, preparation log, report bytes and lock hashes, and refuses
 observations older than 24 hours. This replaces reliance on an ambient cached
