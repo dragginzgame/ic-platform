@@ -6,6 +6,12 @@ Return to the [group index](../../CHANGELOG.md).
 
 ## [0.23.32] - Unreleased
 
+### 🎯 Qualification
+
+- Measure the marginal Wasm cost of generated exports with shared codecs and
+  inspect the linked admission, executor, and reply paths.
+  [Platform #57 — Investigate generated entrypoint duplication](https://github.com/dragginzgame/ic-platform/issues/57)
+
 ### 🧪 Testing
 
 - Qualify the local synchronous Runtime through Storage's current Wasm library,

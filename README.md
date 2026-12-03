@@ -25,7 +25,7 @@ is independent of Protocol and Runtime. Qualification packages are private.
 
 ## Development
 
-This checkout selects Rust 1.100.0 and Toko Tooling 0.47.3. Run
+This checkout selects Rust 1.100.0 and Toko Tooling 0.47.5. Run
 `make install-tools tools-check`, then use the focused checks for the surface
 you changed. CI covers Linux x86-64 and Apple Silicon.
 

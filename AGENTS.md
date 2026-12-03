@@ -11,8 +11,8 @@ and current versions belong in Cargo metadata and the group ledgers. Keep
 qualification packages private and outside product release groups.
 
 This repository adopts the installed [Toko Tooling engineering baseline](TOKO-TOOLING.md)
-from published Toko Tooling 0.47.3 and its revision-bound specialist rules. Cargo.lock and
-`.toko-tooling.snapshot` bind the selection and installed bytes. Keep managed
+and its revision-bound specialist rules. The [snapshot receipt](.toko-tooling.snapshot)
+records the installed version and file digests. `Cargo.lock` pins the package. Keep managed
 files intact; use the supported installer for updates. [Development commands](docs/development.md)
 describe the local Make interface and focused checks.
 
