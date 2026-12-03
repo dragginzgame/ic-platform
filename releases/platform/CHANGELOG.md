@@ -3,7 +3,12 @@
 Release group: `platform`. Covered package: `ic-platform`.
 Return to the [group index](../../CHANGELOG.md).
 
-## [0.35.3] - Unreleased
+## [0.35.3] - 2026-12-03
+
+### 🔧 Changed
+
+- Refresh the native transport lock to Rustls 0.23.48 and its updated default
+  TLS key-exchange preferences.
 
 ### 📚 Documentation
 

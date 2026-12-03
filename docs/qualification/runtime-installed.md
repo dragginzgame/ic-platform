@@ -43,7 +43,7 @@ one instance with four canisters on two application subnets and explicitly close
 server, stopping its disposable instance. No public network canisters are used.
 
 The certification witness verifies the same captured bytes through both the
-local candidate and registry Platform 0.35.1. Each verifier builds its own
+local candidate and registry Platform 0.35.2. Each verifier builds its own
 Principal and trust inputs from bytes using its Cargo source identity.
 
 The product catalog pins `thiserror = "=2.0.18"`, matching PocketIC 16.1.0, at

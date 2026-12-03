@@ -14,7 +14,7 @@ execution, bounded protocol codecs, and authenticated reads.
 | `ic-platform-types` 0.21.6 | Canonical `Principal`, `Account`, and `Subaccount` values and byte/text conversions | [Types qualification](docs/qualification/types-consumer.md) |
 | `ic-platform-runtime` 0.23.31 | Canister entrypoints, system calls, timers, and inter-canister calls | [Installed Runtime qualification](docs/qualification/runtime-installed.md) |
 | `ic-platform-protocol` 0.3.12 | Bounded management, ledger, Registry, and other supported wire codecs | [Consumer contracts](docs/requirements.md) |
-| `ic-platform` 0.35.2 | Certificate and signature verification, authenticated native reads, and signed or anonymous ingress | [Certificate qualification](docs/qualification/platform-certificate.md) |
+| `ic-platform` 0.35.3 | Certificate and signature verification, authenticated native reads, and signed or anonymous ingress | [Certificate qualification](docs/qualification/platform-certificate.md) |
 
 Enable features for the capabilities you use. Default features are empty.
 Runtime's `entrypoint-macros` feature selects `ic-platform-macros` 0.23.31. The

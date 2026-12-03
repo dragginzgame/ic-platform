@@ -29,7 +29,7 @@ against RustSec `233155b4025b854c68a4b199c0e32d7fd53291a2`.
 Lock SHA-256: `1edfe39a9b5ddf46e77ded4dc15d7d41c62c4b19c008c3d4da34ce52b3910c6f`.
 Retained audit and downloaded archives: `target/query-issue-4/`.
 The previous Runtime release’s complete supplier catalog also passed at
-`4ed20435b632c108b21a08d3a4855b9c540b751a`; see [release evidence](../releases.md#runtime-test-layout-release).
+`4ed20435b632c108b21a08d3a4855b9c540b751a`; see [release evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#runtime-test-layout-release).
 
 Query’s unrelated working-tree tooling changes were excluded from this review;
 no sibling files changed. The historical limitations below describe their dated
@@ -207,7 +207,7 @@ not removed edges or added lint exemptions.
 ## Published cohort verification
 
 Platform 0.34.5 and Protocol 0.2.4 are now published; the
-[publication record](../releases.md#native-read-and-consumer-publication) binds
+[publication record](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#native-read-and-consumer-publication) binds
 source, tags, archives and registry checksums. An isolated actual Query run
 resolved all product edges from crates.io and passed the same 184 tests plus
 Clippy. Its independent schema fixture remained private. Actual Auth also

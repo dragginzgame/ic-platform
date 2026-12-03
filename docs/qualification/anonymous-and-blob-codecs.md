@@ -2,7 +2,7 @@
 
 Platform 0.34.13 and Protocol 0.3.5 are published from
 `379789a1b9db1e9348a5673ed847896e5011f81c`; see the
-[archive and release evidence](../releases.md#anonymous-transport-blob-codecs-and-qualification-refresh).
+[archive and release evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#anonymous-transport-blob-codecs-and-qualification-refresh).
 The original candidate selection used baselines 0.34.12/0.3.4 on 2026-11-17.
 Supplier publication remains distinct from downstream production delivery.
 

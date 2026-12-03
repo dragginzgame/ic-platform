@@ -162,7 +162,7 @@ Fixtures and generation provenance are in
 `qualification/platform-certificates/fixtures/icp-signing/`.
 Logs: `target/external-status-tests.log`, `target/external-status-qualification.log`.
 Neither signing nor the recovery fixture contacts a live provider or canister.
-Platform 0.34.8 is published; see [delivery evidence](../releases.md#external-signing-and-managementledger-release). Full Canic journal
+Platform 0.34.8 is published; see [delivery evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#external-signing-and-managementledger-release). Full Canic journal
 integration and Blob fresh-CLI stop/upgrade/start/custody journeys remain unproved.
 
 ## Published Blob consumer acceptance
@@ -242,7 +242,7 @@ authority, freshness and resource regressions. The installed signed fixture adds
 secp256k1 echo and caller-identity queries on both direct-root and delegated
 subnets; the returned caller must equal the explicit key principal and differ
 from anonymous. Reproduce with the existing `qualify-native-signed` target.
-Platform 0.34.14 is published with [archive verification](../releases.md#exact-offline-signing-and-secp256k1-query-release).
+Platform 0.34.14 is published with [archive verification](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#exact-offline-signing-and-secp256k1-query-release).
 Actual IC DB adoption remains separate from this supplier slice.
 
 Local Linux checks passed: 11 native unit tests (including PEM admission and
@@ -364,6 +364,6 @@ checks, not archive publication or new macOS evidence.
 
 Platform 0.34.15 subsequently passed the complete clean-source catalog and was
 published with independent archive checksum/VCS verification; see the
-[release record](../releases.md#independent-status-admission-and-qualification-flow-release).
+[release record](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#independent-status-admission-and-qualification-flow-release).
 The parent-side admission API is now available from crates.io. External signer
 publication and actual Tooling/Canic/Backup adoption remain separate.

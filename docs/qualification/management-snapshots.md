@@ -168,7 +168,7 @@ All 42 existing Protocol unit tests also passed with all features enabled.
 Wasm SHA-256: `2a6076e9a6329809e47001779ad2d7b64f68d1c8c509785ad154d14dac01f1f6`.
 The registry baseline checked for version selection was Protocol 0.3.0; 0.3.1
 was selected as a compatible patch. It is now published; see the
-[release and registry evidence](../releases.md#backup-fixture-and-projection-release).
+[release and registry evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#backup-fixture-and-projection-release).
 
 The Protocol 0.3.3 capture-hash regression uses independently authored native
 Candid declarations for bare/optional bytes, null/reserved/empty options and
@@ -185,7 +185,7 @@ strict Clippy/Rustdoc, both dependency graph checks and Wasm replay (SHA-256
 `5301cfabece7eeeddb0371220734365674e8188e4b1d99243103c9a3a6a0e8ce`).
 All 42 Protocol unit tests and all-feature strict Clippy passed as well.
 Protocol 0.3.3 is published; see the
-[release and registry evidence](../releases.md#capture-hash-promotion-release).
+[release and registry evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#capture-hash-promotion-release).
 
 ## Remaining Backup fixture boundary
 

@@ -1,8 +1,7 @@
 # Qualification handoff
 
 The [consumer requirements](../requirements.md) map each contract to its proof.
-The [release history](../releases.md#release-history) records delivered versions
-and registry readback. For current checks, start with the
+The [group changelogs](../../CHANGELOG.md) record delivered versions. For current checks, start with the
 [development guide](../development.md).
 
 ## Consumer evidence

@@ -73,5 +73,5 @@ absent/empty/nonempty delegation, invalid signatures, request IDs/signable bytes
 nonce and sender-info presence. A full 2 MiB encoded envelope passes at its exact
 ceiling and refuses one byte below. Logs: `target/encoder-qualification.log`,
 `target/encoder-signing-regression.log`, `target/encoder-external-regression.log`.
-Platform 0.34.9 is published; see [delivery evidence](../releases.md#offline-ingress-construction-release). Actual Backup call/lookup, interrupted
+Platform 0.34.9 is published; see [delivery evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#offline-ingress-construction-release). Actual Backup call/lookup, interrupted
 allocation and offline spending-preservation acceptance remain required by #12.

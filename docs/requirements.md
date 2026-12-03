@@ -320,7 +320,7 @@ Consumers now select their stable collection supplier directly. Storage owns
 memory allocation, persisted format compatibility and installed upgrade and
 rollback acceptance. The maintainer retired Platform's export after the
 published 0.34 line fulfilled [Platform #30](https://github.com/dragginzgame/ic-platform/issues/30).
-See the [historical supplier qualification](releases.md#stable-structures-export-release).
+See the [historical supplier qualification](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#stable-structures-export-release).
 
 ## Storage synchronous system operations
 
