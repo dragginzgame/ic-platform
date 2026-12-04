@@ -182,11 +182,10 @@ or evidence that every design gate is complete.
 Fresh RustSec review used revision
 `02e2517f457a359fc6d3440ea4560c8ea188fee8`. Root, qualification and migrated Query
 locks had no known vulnerabilities. Existing unmaintained-package warnings are
-not suppressed. This does not clear issue #27's separate Agent signing/derivation
-obligations: current ic-agent 0.49.3 still requires elliptic-curve 0.13,
-k256 0.13.4 and p256 0.13.2; ic-secp256k1 0.3.0 still requires k256 0.13.4.
-Those upstream paths remain blocked on a compatible correction. No fork,
-incompatible override or risk exemption is selected.
+not suppressed. At that review, separate Agent signing and derivation paths
+still resolved the old elliptic-curve family through `ic-agent` 0.49.3 and
+`ic-secp256k1` 0.3.0. Platform later closed the issue after removing both paths
+from its current graph. [Platform #27 resolution](https://github.com/dragginzgame/ic-platform/issues/27)
 
 ## Focused final checks
 

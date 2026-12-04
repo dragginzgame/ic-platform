@@ -1,38 +1,22 @@
-# Local Types: Account and Subaccount
+# Types Account and Subaccount
 
-This slice retains the reviewed Account admission and identity contract from
-registry Types 0.20.4, with the archive, VCS and matching licence provenance
-recorded in [Principal qualification](types-principal.md). Only that small module
-is reused; no published tests, manifests or ledger hashing code are copied.
+An `Account` contains a canonical Types `Principal` and an optional 32-byte
+subaccount. Equality, ordering and hashing treat absence as the zero subaccount.
+Serde preserves the difference and represents an explicit subaccount as bytes.
 
-The destination owns an opaque 32-byte Subaccount and an Account containing the
-local Principal. Equality, ordering and hashing use the effective zero subaccount
-when absent. Serde must preserve absence versus explicit zero and represent a
-present subaccount as bytes. Text omits the effective zero value, otherwise uses
-the owner, CRC32/Base32 checksum and minimal hexadecimal subaccount. Preserve
-the 136-byte admission bound, refusal precedence, case rules and checksum
-framing (owner bytes followed by all 32 subaccount bytes).
+Canonical text omits the effective zero subaccount. A nonzero subaccount uses
+the owner, a checksum and minimal hexadecimal. Admission is bounded at 136
+bytes. The checksum frames the owner bytes followed by all 32 subaccount bytes.
+Types uses `crc32fast` for CRC32 and shares its bounded Base32 codec with
+Principal. `Account::write_text` renders into caller-owned storage and shares
+the rendering path with `Display`. [Principal contract](types-principal.md)
 
-CRC32 and Base32 remain upstream dependencies. The sole additional production
-supplier is serde_bytes, already admitted by the published Types contract.
-No unsafe code, cryptographic primitive, authorization or ledger storage policy
-is introduced. Fresh literal fixtures and Serde tokens provide independent proof;
-round trips alone are insufficient.
+`make qualify-types` checks the text and Serde contracts. The fixtures cover
+hexadecimal length and case, checksum and grouping refusals, the text limit,
+and binary subaccount length. `make qualify-types-consumer` exercises the
+public identity natively and in standalone Wasm. Protocol and Runtime use the
+local Types identity at their shared public boundary. [Types consumer qualification](types-consumer.md)
 
-The new API renders Account text into caller-owned fixed storage, sharing that
-path with Display and the local Principal renderer. Source relocation alone is
-not qualification or redesign. Protocol remains on registry Types; real consumer
-migration remains open. [Self-authentication and independent consumer proof](types-consumer.md)
-are now implemented separately.
-
-## Validation — 2026-11-15
-
-`make qualify-types` passes on Linux x86-64 with Rust 1.100.0: eight identity
-tests (four Account tests), strict Clippy, strict Rustdoc and Wasm test
-compilation. Formatting and diff whitespace checks also pass. Literal checksums
-were calculated independently with Node's zlib CRC32 over owner bytes followed
-by the full subaccount, then encoded as unpadded Base32. Fixtures cover odd hex
-lengths, leading zeroes, case rules, invalid Unicode, wrong checksums, maximum
-text length, subaccount length refusal and binary Serde tokens. No published
-test corpus was copied. Hosted/macOS execution and Wasm execution of this slice
-remain pending; compilation is not execution evidence.
+The Account admission and identity code was originally adapted from Types
+0.20.4. The Principal record identifies the source archive and licence.
+[Source provenance](types-principal.md#source-provenance)

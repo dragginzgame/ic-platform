@@ -80,11 +80,9 @@ for the missing behavior and real consumer proof.
 Acceptance for this work includes native/Wasm boundary and compile-fail checks,
 installed positive/refusal cases, one canonical Types source and one executor,
 and the packaged candidate cohort. Record source, dependency and fixture identities
-with the evidence. These cases extend the existing Runtime obligations rather
-than replacing rollback, resource accounting or context-isolation checks.
-Auth remains on its working Runtime cohort until this acceptance passes. Release
-Runtime, macros and guard together; select the next version when the concrete
-change's compatibility impact is known. Runtime 0.23.10 first implemented these
+with the evidence. These cases supplement the existing rollback, resource
+accounting and context-isolation checks.
+Release Runtime, macros and guard together. Runtime 0.23.10 first implemented these
 surfaces and passed the adapted [Auth installed fixture](qualification/runtime-auth.md).
 Current qualification exercises
 [unchanged Auth callers](qualification/auth-crypto.md#current-auth-callers)
@@ -123,7 +121,7 @@ prepared signed/anonymous transport are now published. See the
 
 | Owner | Actual consumer obligation |
 | --- | --- |
-| Platform native | Agent transport, selected roots and verification, request IDs, exact signed envelope bytes, status responses and bounded certified-controller decoding. Current `signed` code delegates keys/signing to ICP CLI; that does not waive supported Agent identity dependency obligations. |
+| Platform native | Explicit roots and verification, request IDs, exact signed envelope bytes, status responses and bounded certified-controller decoding. Canic's `signed` code delegates keys and signing to ICP CLI. |
 | Protocol management | Provisional creation with explicit cycles and controllers; install/upgrade with exact Wasm and empty arguments; controller handover through update_settings; bounded canister-ID result decoding. Preserve optional sender version and install-mode distinctions. |
 | Protocol cycles ledger | Creation amount, timestamp, optional subnet selection and settings; all creation success/error results, particularly Duplicate with optional canister ID. A retained error does not authorize retry. |
 | Protocol/Types ledger boundary | ICRC account balance arguments, bounded arbitrary-natural balance/fee responses and ICP account identifiers using one canonical Principal/Account cohort. Keep absent subaccounts distinct from explicit zero bytes on the wire. |
@@ -178,7 +176,7 @@ recorded separately in the linked Auth crypto qualification. No sibling changes 
 
 | Consumer / canonical source | Owner | Required acceptance |
 | --- | --- | --- |
-| Query selected-subnet maintenance time, [replacement #1](https://github.com/dragginzgame/ic-platform/issues/1) | Platform certificate projection | Authenticate signing time for the requested subnet, preserve explicit root/freshness inputs, require trusted root-subnet binding without delegation, and retain original response bytes. The local `authenticate_subnet_time` public API and PocketIC evidence are documented in the [certificate record](qualification/platform-certificate.md#selected-subnet-signing-time--issue-1); The borrowed Agent response type also passes isolated consumer qualification without re-encoding; Query sampler integration and delivery remain consumer work. |
+| Query selected-subnet maintenance time, [Platform #1](https://github.com/dragginzgame/ic-platform/issues/1) | Platform certificate projection | Authenticate signing time for the requested subnet, preserve explicit root and freshness inputs, require trusted root-subnet binding without delegation, and retain original response bytes when supplied. The parsed-input path borrows the upstream certificate. Query owns sampler and endpoint policy. [Certificate contract and evidence](qualification/platform-certificate.md#selected-subnet-signing-time--issue-1) |
 | Query Registry settings, [#169](https://github.com/dragginzgame/ic-platform-legacy/issues/169) | Protocol | Absent vs present-empty nested messages, absent vs false/zero scalars, raw replica-default sentinels, shared nested budgets, duplicate-singular and malformed-wire refusals. Configured SEV is not attestation. |
 | Query marketplace/availability, [#166](https://github.com/dragginzgame/ic-platform-legacy/issues/166) | Protocol | Six node classes, arbitrary naturals, signed timestamps, daily units, exact arity and application errors; unready Registry copy differs from an empty page. Consumer owns pagination. |
 | Backup signed recovery inspection, [#167](https://github.com/dragginzgame/ic-platform-legacy/issues/167) | Platform native packet boundary | Strict read-state field/kind admission, original bytes/paths, upstream request-ID identity, duplicate/unknown/malformed/trailing refusal and honest input-bound semantics. No transport/retry or Backup policy. |
@@ -270,20 +268,10 @@ The separate admission binary also executes numeric/Principal fixtures,
 truncation, trailing-data, arity and resource refusals in both Wasm artifacts
 under Node. This is standalone execution evidence, not installed IC or Query
 adoption proof.
-An [isolated Query integration experiment](qualification/query-engine-view.md)
-now passes the actual committed caller's seven EngineView tests before and after
-adaptation, topology Clippy and CLI compilation, with one canonical Types
-identity and no registry-version updates. That isolated experiment left the
-sibling checkout untouched and established consumer compatibility.
-The same checks now also pass with Protocol pinned to its public GitHub commit;
-a reviewable six-file patch and lock are retained with that evidence. After
-separate authorization, it was applied to the real Query working tree and the
-same checks passed there. The change remains uncommitted/unpushed in Query;
-consumer delivery is not claimed.
-
-The initial local application was superseded by the registry-backed Query
-fixture and archive qualification linked above. That supplier evidence does not
-establish downstream delivery or the full design gate: broader
+The [current Query qualification](qualification/query-hard-cut.md#current-query-qualification)
+uses a committed Query source archive and registry-backed caller evidence.
+The [Query delivery record](qualification/query-hard-cut.md#actual-query-delivery-reconciled--17-november-2026)
+identifies the published topology and CLI archives. Broader
 numeric/Serde compatibility and physical allocation, instruction-count and Wasm
 performance thresholds have not yet been fully qualified. The private
 declaration supports required and strict optional fields, not a public generic

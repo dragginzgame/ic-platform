@@ -1,4 +1,36 @@
-# Generated IC update exports — Runtime 0.23.3
+# Generated IC entrypoints
+
+Enable Runtime's opt-in `entrypoint-macros` feature. The attributes generate
+Wasm export wrappers with a fixed no-argument, no-result C ABI. The caller
+supplies the runtime path and any application guard, codecs and error policy.
+Named query and update exports require a nonempty name without NUL. Runtime
+paths may refer to renamed dependencies. Conditional `cfg` attributes gate
+both the handler and its wrapper.
+
+| Attribute | Handler and reply contract |
+| --- | --- |
+| `update` with `manual_reply` | Safe async handler takes one decoded input and returns unit. The handler owns the reply. |
+| `update` with `encode` | Safe synchronous or async handler takes one decoded input. The encoder turns its output into reply bytes. |
+| `query` | Safe synchronous handler takes one decoded input. An explicit encoder produces reply bytes. Queries create no executor task or callback. |
+| `inspect_message` | Safe synchronous handler receives bounded ingress metadata and returns an explicit acceptance decision. |
+| `init`, `pre_upgrade`, `post_upgrade` | Safe synchronous handlers return unit and have no reply authority. The decoder receives empty bytes for `pre_upgrade`, which does not observe arguments. |
+
+For query, update and lifecycle declarations, the explicit error handler
+returns `!`. See the [macro API](../../crates/ic-platform-macros/src/lib.rs) for
+the options and signatures of each kind.
+
+## Current checks
+
+`make qualify-runtime-exports` runs the macro tests, builds the dedicated
+Wasm fixture, runs its exports, and checks accepted and rejected declarations.
+The Node fixture checks seven exported functions across 24 cases, including
+queries, synchronous and async updates, and ingress inspection. The UI driver
+also checks lifecycle declaration refusals. Installed lifecycle, suspension,
+and rollback have separate evidence.
+[Wasm fixture runner](../../qualification/runtime-exports.mjs) ·
+[UI driver](../../qualification/runtime-ui.mjs) ·
+[Auth lifecycle fixture](runtime-auth.md) ·
+[Installed Runtime suite](runtime-installed.md)
 
 ## Wasm cost of additional exports
 
@@ -83,18 +115,18 @@ Wasm query, synchronous update and asynchronous update exports. Each path checks
 equality, one byte over and guard refusal. The compile-fail fixture refuses a
 non-constant function call as the bound. [Platform #48](https://github.com/dragginzgame/ic-platform/issues/48)
 
-## Original export qualification
+## Original update export qualification — Runtime 0.23.3
 
-The implemented generator composes the qualified manual update adapter.
-The published macro identity is `ic-platform-macros`,
-not `ic-platform-runtime-macros`. The official crates.io sparse index checked on
+The first generated update wrapper composed the qualified manual update
+adapter. The published macro identity is `ic-platform-macros`. The official
+crates.io sparse index checked on
 2026-11-15 reports non-yanked 0.22.5 with checksum
 `9de8495d8ca3ff74e9d458b89674cc7a916460fdd1b5c6764bcc03760cd8c65c`.
 The replacement retains that name and joins the coordinated Runtime 0.23.3
 group with an exact dependency. It reuses the already selected proc-macro2,
 quote and syn suppliers. No old generator source or fixture was copied.
 
-## Approved exception
+### Approved exception
 
 The maintainer approved extending the existing IC0 exception to generated IC
 export attributes. Rust requires `unsafe(export_name = "canister_update …")`
@@ -109,9 +141,9 @@ This restores an integration capability already present in the old macros; the
 export attribute itself is not a new correctness improvement. Qualification is
 for this replacement's adapter and ownership contract.
 
-## Explicit declaration
+### Manual update example
 
-Enable Runtime's opt-in `entrypoint-macros` feature. A declaration is explicit:
+This declaration uses the manual update mode from the original fixture.
 
 ```rust,ignore
 #[candidate_runtime::update(
@@ -128,47 +160,34 @@ async fn echo(input: Vec<u8>) {
 }
 ```
 
-The handler must be a safe async nongeneric function taking one decoded input
-and returning unit. `on_error` receives the exact `UpdateError` and must return
-`!`; failure behavior is supplied by the application, not inferred by Runtime.
-The fixture chooses to trap. The wrapper has no Wasm parameters or results and
-calls `update_manual`, dropping only its observational task handle after admission.
+For this manual update, `on_error` receives `UpdateError` and returns `!`. The
+fixture traps on error. The wrapper exports `canister_update echo`, calls
+`update_manual` and drops its observational task handle after admission. The
+handler sends its own reply.
 
-Names must be nonempty and contain no NUL; the generator always supplies the
-`canister_update ` prefix. Runtime paths are explicit and support renamed
-dependencies. Direct cfg and cfg_attr that conditionally applies cfg gate both
-handler and export. Other export/instrumentation attributes, query options,
-automatic encoders, duplicate options and unsupported signatures are refused.
-This first slice does not select a codec or send a reply automatically.
+### Historical executable evidence
 
-## Executable evidence
+At Runtime 0.23.3, `make qualify-runtime-exports` ran six generator tests and
+strict Clippy/Rustdoc, built the dedicated cdylib and invoked its exports. The
+host required exactly two update functions, zero parameters/results, and only
+context, argument and reply imports. Binary and empty echo replies passed.
+Denied guard, oversized input, decoder failure and non-replicated entry trapped
+at the expected stage in fresh instances. Disabled cfg/cfg_attr handlers with
+deliberately unresolved symbols produced no exports.
 
-`make qualify-runtime-exports` runs six generator tests, strict Clippy/Rustdoc,
-builds the dedicated cdylib and invokes its actual exports. The host requires
-exactly two update functions, zero parameters/results, and only context,
-argument and reply imports. Binary and empty echo replies pass; denied guard,
-oversized input, decoder failure and non-replicated entry trap at their expected
-stage. Each trapping case uses a fresh instance. Disabled cfg/cfg_attr handlers
-with deliberately unresolved symbols produce no exports.
+An independent Cargo build driver compiled one positive control and five
+negative declarations. Unsupported options and signatures, invalid decoder
+types and returning failure handlers failed with expected diagnostics.
+Duplicate update names failed during Wasm code generation.
 
-An independent Cargo build driver compiles one positive control and five
-maintained negative declarations. Unsupported options and signatures, invalid
-decoder types and returning failure handlers fail with expected diagnostics.
-Duplicate update names fail during real Wasm code generation; this is not merely
-a parser test. The driver checks structured compiler results, generates only
-temporary manifests, and never injects or replaces Rust source.
-
-The Wasm production graph contains exactly one local Runtime, guard, macros
+The Wasm production graph contained exactly one local Runtime, guard, macros
 package and Types identity. Guard conflict probes and input-lifetime compile
-checks still pass. Local Rust 1.100.0 / Linux / Node 24.21.0 validation also passes
-25 Runtime tests and the existing IC0, argument, manual-update and awaited
-callback corpora. Hosted/macOS validation remains pending for this increment.
+checks passed. Local validation with Rust 1.100.0, Linux and Node 24.21.0 also
+passed 25 Runtime tests and the IC0, argument, manual-update and awaited
+callback corpora.
 
 Generated export artifact SHA-256:
 `382f0354a134248b54910b87dc09469dcfb699417460da866ecf91ac05ab274c`.
 
-Installed canister execution and rollback remain next. The generated-export
-fixture currently completes immediately; suspension/cleanup runs through the
-same manual adapter in a separate fixture. Query/lifecycle exports, automatic
-reply modes, actual consumer migration and protection against unguarded or
-modified competing executors are not established by these tests.
+The original generated handlers completed immediately. A separate fixture
+exercised suspension and cleanup through the same manual adapter.

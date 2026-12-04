@@ -36,15 +36,18 @@ of each and excludes Testkit and the published runtime. No historical canister
 source or generated fixture was copied.
 
 The native driver is the `qualification/runtime-installed` member of the
-standard qualification workspace. It now selects published `ic-testkit` 0.107.1
-and uses its upstream PocketIC client re-export. The [private qualification supervisor](testkit-server.md) owns checksum-verified
+standard qualification workspace. It uses the upstream PocketIC client
+re-export from the Testkit version selected in the
+[qualification lockfile](../../qualification/Cargo.lock).
+The [private qualification supervisor](testkit-server.md) owns checksum-verified
 server setup, offline admission and managed process teardown. The driver owns
 one instance with four canisters on two application subnets and explicitly closes it after the checks. Failure drops the owned
 server, stopping its disposable instance. No public network canisters are used.
 
 The certification witness verifies the same captured bytes through both the
-local candidate and registry Platform 0.35.2. Each verifier builds its own
-Principal and trust inputs from bytes using its Cargo source identity.
+local candidate and the registry Platform selected by the locked
+`published-platform` dependency. Each verifier builds its own Principal and
+trust inputs from bytes using its Cargo source identity.
 
 The product catalog pins `thiserror = "=2.0.18"`, matching PocketIC 16.1.0, at
 the maintainer's direction. Product and qualification locks select that same

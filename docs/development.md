@@ -4,7 +4,7 @@ See the [group changelogs](../CHANGELOG.md) for released product versions.
 Qualification packages remain private and outside release groups. Publication covers
 implemented scopes. Production migrations and broader design qualification remain separate.
 
-Qualification selects Testkit and published Types 0.21.6 through
+Qualification selects Testkit and published Types through
 `qualification/Cargo.lock`. It names two Platform
 roles: `candidate-platform` tests local source, while `published-platform`
 checks the registry verifier from the 0.35 line. The qualification manifest
@@ -25,8 +25,9 @@ selected commit from `AUTH_SOURCE` (default `../ic-auth`). See the
 `make qualify-query-hard-cut` tests the selected Query commit from
 `QUERY_SOURCE` (default `../ic-query`) against the local candidate and with its
 registry lock, including the packaged topology corpus. Storage and the passive
-Auth archive check use `STORAGE_SOURCE` and `AUTH_SOURCE` with the same
-read-only sibling-checkout convention.
+Auth archive check use the same read-only sibling-checkout convention.
+The [release prerequisites](releases.md#release-qualification-prerequisites)
+list the checkout defaults and the runners that pin each source.
 Auth runs its current browser codec and generated-client checks in
 [Auth CI](https://github.com/dragginzgame/ic-auth/blob/811bc8119e8b6295741ecb33a13fdeff33b2322e/.github/workflows/ci.yml#L113).
 
@@ -118,9 +119,9 @@ IC stop/drain/upgrade/start semantics through PocketIC. CI runs both.
 ## Setup and dependencies
 
 Use Rust 1.100.0 with rustfmt, Clippy and `wasm32-unknown-unknown`, as selected in
-`rust-toolchain.toml`. Toko Tooling 0.47.5 is selected exactly by Cargo and installed via
-its authenticated exporter. Root company files and `vendor/toko-tooling/` are
-managed; consumer commands live in the root Makefile.
+`rust-toolchain.toml`. The Cargo manifests pin Toko Tooling and its authenticated
+exporter installs the snapshot. The root company files and
+`vendor/toko-tooling/` are managed. Consumer commands live in the root Makefile.
 
 ```sh
 make install-tools
@@ -143,10 +144,6 @@ locked `crc32fast` 1.5.5 archive and extracted source withheld from that cache,
 `CARGO_NET_OFFLINE=true make qualify-runtime-call` refused the missing download.
 The same target with ordinary Cargo settings retrieved 1.5.5 and passed its
 native and Wasm checks. Both runs used the same workspace lock.
-
-Linux x86-64 and Apple Silicon are the intended development hosts. The initial focused suite passed on all three in
-[hosted run 43717278830](https://github.com/dragginzgame/ic-platform/actions/runs/43717278830)
-for source `08c72219ad6f261067c00eece9c8c71852e6b561`.
 
 On Linux x86-64 and Apple Silicon, the shared Toko Tooling installer selects
 ICP CLI 1.9.0 from its checksum-pinned catalog. The upgrade wrapper requires
@@ -180,11 +177,6 @@ Add `DEPENDENCY_MANIFEST=qualification/Cargo.toml` to include qualification
 packages. A dash means the package has no release group. Use Cargo's
 `tree --locked` with the relevant target and features to inspect a dependency graph.
 
-```sh
-# Networked, deliberate lockfile update; optional package/version selection:
-make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE=0.47.5
-```
-
 Without selectors, `deps-update` updates all dependencies within the declared
 requirements in both workspaces, including the `runtime-installed` member.
 
@@ -194,11 +186,16 @@ group, update the two exact values in `ci/dependency-pinning-exceptions.json`
 alongside the workspace requirements. The private qualification crates inherit
 their own workspace version and select candidate products by local path.
 
-For a deliberate Toko Tooling upgrade, review the published release, edit both exact
-workspace pins and update both lockfiles with the selected dependency command above.
-Run `make toko-tooling-preview` and `make toko-tooling-update`, then verify the installed
-snapshot and both workspace selections with `make qualification-tooling-check`.
-The exporter owns the installed files and receipt.
+For a Toko Tooling upgrade, review the published release, edit both exact
+workspace pins, and set `TOOLING_RELEASE` to that version. Update the locks and
+preview the managed changes before applying the snapshot.
+
+```sh
+make deps-update DEPENDENCY_PACKAGE=toko-tooling DEPENDENCY_PRECISE="$TOOLING_RELEASE"
+make toko-tooling-preview
+make toko-tooling-update
+make qualification-tooling-check
+```
 
 ## CI graph and synthetic-key checks
 
@@ -278,9 +275,8 @@ non-export qualification targets retain crate-root unsafe forbids.
 `make qualify-runtime-timer` is the focused installed timer command: it checks
 the fixture with Clippy, builds its Wasm and exercises completion, initial traps,
 callback cleanup, failed-cleanup uncertainty, disarming and stopped upgrades.
-These cases also run under `qualify-runtime-installed`; do not select both for
-one validation batch. The local candidate is Runtime/macros/guard 0.23.12, still
-unpublished. See the [timer boundary](qualification/runtime-timers.md).
+These cases also run under `qualify-runtime-installed`. Select a single target
+per validation batch. See the [timer boundary](qualification/runtime-timers.md).
 
 `make qualify-types` tests local Principal and Account/Subaccount identity, text and Serde contracts,
 runs strict Clippy and Rustdoc, and compiles its tests for Wasm. It selects the
@@ -335,9 +331,9 @@ The response-specific implementation and evidence are described below.
 ## Selected response decoding
 
 Enable `cloud-engine-response` for `EngineView`, `EngineSubnet` and
-`decode_get_engine_views_response`. This feature selects local Types 0.21.0
-and Serde 1.0.229. A private declarative macro emits Rust records, schema and
-reader dispatch once; no response Encode implementation is required. Required
+`decode_get_engine_views_response`. This feature selects local Types and Serde
+through the workspace catalog. A private declarative macro emits Rust records,
+schema and reader dispatch. The response decoder is independent of Encode. Required
 and strict-optional policies are explicit. A public/general declaration API and
 Candid-compatible optional fallback are not implemented by this increment.
 
@@ -349,10 +345,10 @@ make qualify-engine-response
 make measure-engine-response
 ```
 
-The qualification command checks both tooling selections, runs the independent public
-consumer and published-Platform comparisons natively, applies Clippy, and
-compiles the portable consumer tests for Wasm. It does not
-execute Wasm or prove installed-canister/macOS behavior. `qualification/` owns
+`make qualify-engine-response` verifies that the installed tooling matches both
+workspaces, runs the independent public consumer tests natively, applies Clippy,
+and compiles the consumer tests for Wasm. `make qualify-engine-wasm` executes the
+separate standalone Wasm fixture. `qualification/` owns
 its manifest, lockfile and target directory, has no release group and is excluded
 from product membership. Product code has no reverse qualification dependency.
 `make deps-update` and formatting cover both workspaces. Include qualification
@@ -364,12 +360,9 @@ constructed types for skipping, including transparent service/function reference
 opaque references and future constructors refuse. Strict option fields require
 wire `opt` when present and never use fallback to hide a malformed payload. An
 absent field or an encoded None remains absent; no nested value is manufactured.
-Compatibility is currently value-based, matching published Platform 0.33.7:
-an empty `vec bool` can decode as an empty result, and a selected subnet declared
-`opt bool` with None remains absent. The same optional type with a boolean
-payload refuses with Type; no failed payload is converted to None. Literal
-comparison tests preserve this distinction. Full declared-type compatibility
-even without values is not implemented or claimed.
+Admission is value-based. An empty `vec bool` can decode as an empty result,
+and a selected subnet declared `opt bool` with None remains absent. The same optional type with a boolean
+payload returns a `Type` error. Literal tests preserve this distinction.
 
 Wire grammar was reviewed against the [Candid binary format](https://github.com/dfinity/candid/blob/master/spec/Candid.md#binary-format)
 on 2026-11-15 (document version 0.1.8; fetched Git blob
@@ -450,11 +443,10 @@ runs. Actions are pinned to reviewed release commit SHAs, permissions are limite
 to reading repository contents, and checkout does not persist credentials. No
 publication, release, deployment or write-token step is present.
 
-Each native host prepares locked sources before running Make checks:
-formatting/snapshot admission, request/response tests and lints/docs, portable
-consumer qualification, heap profiling and executed Wasm admission. The fixed
-size comparison remains an explicit informational target outside required CI;
-its acceptance is undecided. No all-features build combines the two probe owners.
+The native matrix runs on Ubuntu 24.04 x86-64 and macOS 15 on Apple Silicon.
+Each host prepares locked sources and runs formatting, snapshot checks,
+native and Wasm qualification, and installed PocketIC checks. The fixed
+Wasm size comparison is informational. [CI workflow](../.github/workflows/ci.yml)
 
 One independent Linux repository job owns the full-history Gitleaks scan and
 Actionlint/ShellCheck validation. It is outside the native matrix and runs even
@@ -463,15 +455,6 @@ for docs changes. Reproduce with `make install-ci-tools`, then
 checks install nothing. The selected catalog provides these CI tools on Linux
 x86-64 only; native macOS jobs do not invoke them. Gitleaks scans committed Git
 history, not uncommitted files or ignored build output.
-
-Local Linux validation passed workflow lint, the existing committed-history
-scan, tool admission, formatting and snapshot checks. The initial hosted run
-linked above also passed repository checks and all three native jobs, including
-tool preparation, dependency boundaries, decoder tests/docs/lints, public-consumer
-and heap qualification, and standalone Wasm execution. This proves the focused
-suite at that source, not release readiness, installed IC behavior or Query adoption.
-The native assertions retain their separately recorded local evidence; a valid
-workflow definition is not a successful hosted run.
 
 ## Dependency boundary checks
 
@@ -550,8 +533,8 @@ Run `make install-runtime-server` for explicit qualification-owned server provis
 `make qualify-runtime-installed` for the focused immediate/awaited update rollback probe.
 The latter checks host/fixture Clippy, actual installed execution and the Wasm
 dependency graph. See [the evidence and limits](qualification/runtime-installed.md).
-Server setup supports the existing Linux and macOS CI hosts; only local Linux
-execution is established at this point.
+Server setup supports the Linux and macOS CI hosts. The qualification record
+identifies the host for each recorded run.
 
 ## Release-group ownership
 
@@ -561,8 +544,8 @@ version; there is no workspace version or shadow version file. The root
 [changelog](../CHANGELOG.md) is an index, and group notes live under
 `releases/<group>/CHANGELOG.md`, following the adopted Toko Tooling convention.
 
-Product versions are owned by their manifests; the current published cohort is
-recorded at the top of this document. Runtime, macros and guard remain coordinated.
+Product manifests declare candidate versions. The group changelogs record
+published versions. Runtime, macros and guard remain coordinated.
 Private qualification packages stay outside product release groups.
 `make deps-list` uses the installed Toko Tooling reader for membership.
 
@@ -590,8 +573,8 @@ The collector first invokes the installed shared Make execution guard, refusing
 dry-run and ignored-error modes. It expands both catalogs once, retains
 first-occurrence order, and invokes one
 serial Make graph. Make deduplicates common targets and prerequisites. In
-particular Blob supplier qualification, Types/Runtime crossing and graph checks
-now run once even when multiple owners require them. `test-native` is the common
+particular, Types/Runtime crossing and graph checks run once even when multiple
+owners require them. `test-native` is the common
 native unit prerequisite of both read and signed qualification; both entrypoints
 still run it when invoked independently. No tests are replaced with cache hits. The obsolete Types-only admission runner
 is retired; its admission entrypoint delegates to the general admission. Shared
@@ -633,11 +616,9 @@ registry and reconcile before selecting any fresh attempt.
 
 ### Platform #26 local qualification evidence
 
-On 17 November 2026 the before/after real product catalogs both passed on Linux
-with the pending Platform 0.34.15 source. The harness used pinned disposable
-`QUERY_SOURCE=target/deploy-query-source` and `BLOB_SOURCE=target/blob-types-source`;
-no sibling checkout changed. The grouped baseline used the old dispatch shape;
-the final graph used shared targets and the replacement Types refusal entrypoint.
+On 17 November 2026 the before/after product catalogs both passed on Linux
+with the Platform 0.34.15 candidate and disposable consumer checkouts. The
+final graph used shared targets and the replacement Types refusal entrypoint.
 
 | Qualification phase | Observed elapsed seconds |
 | --- | ---: |
@@ -702,13 +683,12 @@ refuse without that independent trust binding. Query owns network admission,
 response retrieval, sampling and presentation; see
 [issue #1 acceptance](qualification/platform-certificate.md#selected-subnet-signing-time--issue-1).
 
-Agent callers that already received an upstream certificate use
+Callers that already have an upstream `ic_certification::Certificate` use
 `authenticate_subnet_time_from_certificate(&certificate, ...)`. It rechecks the
-same authority/time contract and retains the immutable object borrow; original
-encoded bytes are unavailable and reported as None. Do not re-encode the object
-into the encoded entry point. Consumer migration must align the candidate's exact
-thiserror 2.0.18 pin; see the
-[qualified response boundary](qualification/platform-certificate.md#agent-response-compatibility-and-supplier-completion--issue-1).
+same authority and time contract and retains the immutable object borrow.
+`original_bytes()` returns `None` for parsed input. Use the encoded entry point
+with the original bytes when the application needs byte custody.
+[Parsed input contract](qualification/platform-certificate.md#parsed-certificate-inputs)
 
 `make qualify-platform-wasm` runs the frozen PocketIC and mainnet direct/delegated certificate corpora
 through native and standalone Wasm authentication, with native/Wasm Clippy.

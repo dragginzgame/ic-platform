@@ -1,14 +1,16 @@
 # IC Platform vNext rebuild instructions
 
-Read [README.md](README.md) and [DESIGN.md](docs/DESIGN.md). The latter is the
-current architecture and migration/qualification plan; earlier tentative drafts
-are superseded. Consult [consumer requirements](docs/requirements.md) before
-implementing or removing an affected surface.
+Read [README.md](README.md) and the architecture contracts in
+[DESIGN.md](docs/DESIGN.md). The design also preserves the historical source review
+and original migration sequence. Consult [consumer requirements](docs/requirements.md)
+before implementing or removing an affected surface.
 
-Derive real implementation slices from the design's acceptance gates; do not
-restore predecessor architecture merely to satisfy old commands. Package identities
-and current versions belong in Cargo metadata and the group ledgers. Keep
-qualification packages private and outside product release groups.
+Select implementation slices from current consumer requirements and applicable
+design acceptance gates. Use the [qualification handoff](docs/qualification/README.md)
+for recorded evidence and the [development guide](docs/development.md) for
+commands. Check manifests, lockfiles and public APIs for the shipped surface.
+Package identities and current versions belong in Cargo metadata and the group
+ledgers. Keep qualification packages private and outside product release groups.
 
 This repository adopts the installed [Toko Tooling engineering baseline](TOKO-TOOLING.md)
 and its revision-bound specialist rules. The [snapshot receipt](.toko-tooling.snapshot)

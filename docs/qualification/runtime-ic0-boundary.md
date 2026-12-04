@@ -1,30 +1,23 @@
-# IC0 boundary for the first Runtime call
+# Approved Runtime IC0 boundary
 
-Status: scoped policy approved by the maintainer on 2026-11-15, explicitly
-limited to IC code. Cost observation and consuming one-way submission are
-implemented. Experimental awaited calls and integer callback registration are
-also implemented, with experimental method-attached executor integration;
-entrypoint and installed qualification remain pending.
+The maintainer approved this IC-specific import and wrapper boundary on
+2026-11-15. Runtime uses it for cost observation, one-way submission and
+experimental awaited calls. ABI fixtures check the imports, and installed
+PocketIC fixtures exercise the callback and rollback contracts.
 
-The first backend needs IC0 imports for call construction, argument copying,
-cycle attachment, bounded-wait selection, cleanup registration, submission,
-reply/rejection reads and callback-time refunds. Rust requires unsafe declarations
-and calls for these foreign functions. The former root `unsafe_code = "forbid"`
-blocked this boundary. The approved change below permits only the narrow IC
-boundary anticipated by DESIGN.md.
+## Approved policy
 
-## Approved policy change
-
-- Change the root lint from `forbid` to `deny`; retain
-  `unsafe_op_in_unsafe_fn = "deny"` and inherited lints for every package.
-- Add crate-level `#![forbid(unsafe_code)]` to Types and Protocol so their existing
-  prohibition remains enforced. Qualification keeps its independent prohibition.
-- Permit narrowly justified `#[expect(unsafe_code, reason = ...)]` only on the
-  necessary Wasm import declarations and wrapper functions in Runtime's private
-  `call/ic0` module. No crate-wide allowance, transmute, unchecked UTF-8 or raw
-  allocation ownership conversion is included.
-- Record this scope in AGENTS.md. The exception admits implementation and tests,
-  not deployment, publication or claims of installed qualification.
+- The workspace denies `unsafe_code` and `unsafe_op_in_unsafe_fn`. Types,
+  Protocol and the existing non-export qualification crates retain crate-root
+  `forbid(unsafe_code)`.
+- Necessary Wasm import declarations and wrappers in Runtime's private
+  `call/ic0` module use justified, item-scoped
+  `#[expect(unsafe_code, reason = ...)]`. The approval covers those foreign
+  declarations and calls. It excludes crate-wide allowances, transmute,
+  unchecked UTF-8 and raw allocation ownership conversion.
+- The separately approved export-attribute boundary is recorded in
+  [AGENTS.md](../../AGENTS.md) and the [entrypoint guide](runtime-exports.md).
+  Qualification and publication follow their own release gates.
 
 ## Callback identity and memory custody
 
@@ -59,15 +52,20 @@ Refusal and cleanup must not invoke arbitrary destructors under registry borrows
 No public callback handle, registration constructor or arbitrary backend injection
 is exposed to applications.
 
-## Required implementation evidence
+## Qualification
 
-Preserve the deterministic first-poll model, and add a single-executor installed
-probe covering reply/reject, unknown codes, bounded-wait uncertainty, dropped
-interest, refusal, callback trap, cleanup trap, waker/destructor reentrancy and
-subsequent valid calls. Verify callback-time refund capture before waking.
-Inspect the final Wasm imports and exact local Types/Runtime dependency identity.
-Until these pass, the backend remains unpublished and incomplete; no successful
-`execute` or `notify` behavior is inferred from request/observation tests.
+The ABI fixtures check first-poll submission, exact reply and rejection
+observations (including unknown codes), callback-time refund capture before
+wake, and Wasm imports and graph identity. Production-state tests check
+waker and destructor reentrancy. [Awaited ABI fixture](runtime-awaited.md) ·
+[Production custody tests](runtime-call.md#production-custody-qualification)
+
+`make qualify-runtime-installed` checks installed one-way and awaited calls,
+including dropped interest, bounded-wait uncertainty, submission refusal,
+callback and cleanup traps, and later valid calls through the same executor.
+Successful cleanup can reclaim entries and tasks. A cleanup trap can leave
+them live until a stopped upgrade. [Installed Runtime evidence](runtime-installed.md#awaited-callback-rollback-and-cleanup) ·
+[Cleanup limits](runtime-installed.md#remaining-gates)
 
 ## Implemented cost import
 
@@ -80,10 +78,7 @@ The system still owns execution-context restrictions and valid request limits.
 
 The foreign declaration and individual IC wrappers carry unsafe expectations.
 The wrapper passes byte lengths as u64 and a wasm32 pointer to sixteen initialized
-bytes. The synchronous result is interpreted as little-endian u128. Types and
-Protocol retain crate-level unsafe prohibitions; qualification remains forbidden.
-The later [awaited transport](runtime-awaited.md) adds a safe integer callback
-registry; no raw ownership transfer is used.
+bytes. The synchronous result is interpreted as little-endian u128.
 
 `make qualify-runtime-ic0` runs strict Wasm Clippy/Rustdoc and builds an independent
 consumer artifact. The original cost-only Node host required just `ic0.cost_call`,
@@ -97,11 +92,11 @@ Selected graph admission also passed. This verifies the Wasm import boundary
 against a deterministic host; it does not prove live replica costs or installed
 IC execution-context handling. The source contract is the
 [IC system API cost section](https://docs.internetcomputer.org/references/ic-interface-spec/canister-interface/#cycle-cost-calculation),
-reviewed on 2026-11-15. Hosted/macOS results remain pending.
+reviewed for that run on 2026-11-15.
 
 ## Consuming one-way submission
 
-`Call::notify(self)` is now available on wasm32 with `call-ic0`. It first checks
+`Call::notify(self)` is available on wasm32 with `call-ic0`. It first checks
 cost-plus-attachment overflow and liquid balance, then assembles the exact target,
 method, arguments and attachment and invokes `call_perform` once. Insufficient
 balance preserves both observed amounts; synchronous refusal preserves the full
@@ -127,5 +122,5 @@ cleanup import is admitted. Public receipt/error matching executes in the
 independent consumer. Its final artifact SHA-256 is
 `5c9b43337cbfe2071d198e33e12dd28260982f3bc4b04c70ab06ee39da263fdf`.
 Strict Wasm Clippy/Rustdoc, the ABI execution and singleton graph checks pass
-locally on Rust 1.100.0 / Node 24.21.0. Installed delivery, rollback and one-way
-replica behavior remain required evidence, not inferred from this host model.
+for the recorded Rust 1.100.0 and Node 24.21.0 run. The installed suite separately
+checks replica behavior. [Installed Runtime evidence](runtime-installed.md)

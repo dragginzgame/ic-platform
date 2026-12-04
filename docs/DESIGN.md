@@ -1,6 +1,15 @@
 # Architecture
 
-Status: proposed replacement design, 15 November 2026. Supersedes the supplied Tentative architecture. The companion migration plan below replaces the supplied Migration and qualification plan. This document authorizes no publication or repository deletion.
+Use this document for architecture contracts and acceptance criteria. Check
+Cargo manifests, locks and public APIs for the shipped surface. The
+[consumer requirements](requirements.md) identify active obligations, the
+[qualification handoff](qualification/README.md) links to recorded proof, and
+the [development guide](development.md) provides current commands. For
+authorized publication, follow the [release guide](releases.md).
+
+The legacy source review in section 2 and the original migration sequence at the
+end describe the 15 November 2026 baseline. Example API sketches describe
+contracts. Use public Rustdoc and the source for exact signatures.
 
 ## 1 Objective and scope
 
@@ -12,7 +21,7 @@ Keep required external bytes, identity semantics, consumer safety properties and
 
 The scope includes Types, Runtime and its entrypoint generation, external protocol codecs, verification, native integration, browser integration and qualification. Scheduling, storage allocation, application authorization, trust-root discovery, business retries and stable-data migration remain outside Platform.
 
-## 2 Verified baseline and architectural findings
+## 2 Historical source review and architectural findings
 
 The public repository was inspected at commit `c24e3a59583eabcf5b6bb87987269c13a209a51f`. The inspection covered manifests, selected production implementations, public tests, browser boundaries, release orchestration and recent commit history. It was a source review, not an executed qualification or exhaustive security audit.
 
@@ -39,22 +48,23 @@ Use four semantic owners. Six Rust packages are justified only by those owners p
 | Owner | Package and public surface | Does not own |
 | - | - | - |
 | Identity | `ic-platform-types`: Principal, Account, Subaccount and representations | Protocol schemas, executor, authorization |
-| Execution | `ic-platform-runtime`: `system`, `call`, `task`, `entrypoints`, explicit `ic0` | Codecs, timers, retries, certificates |
-| External formats | Proposed `ic-platform-protocol`: `candid`, `arguments`, `raw_rand`, named protocol modules | Transport, trust, endpoint lifecycle |
+| Execution | `ic-platform-runtime`: system access, calls, executor, entrypoints, and timers | Codec ownership, application scheduling and retries, certificate verification |
+| External formats | `ic-platform-protocol`: bounded codecs and named protocol modules | Transport, trust, endpoint lifecycle |
 | Evidence and integration | `ic-platform`: `certification`, `canister_signature`, `crypto`, explicit `native` | Runtime forwarding, external Candid DTOs, application policy |
 
-Runtime's macro package and guard are implementation support packages, released with Runtime. They are not separate product concepts. Protocol is a real implementation owner, not a forwarding crate. Confirm package availability and publishing authority before selecting its final registry name.
+Runtime's macro package and guard are implementation support packages released with Runtime. Protocol owns the passive codecs.
 
 Dependencies point toward Types. Protocol has **no Runtime dependency**, including optional endpoint adapters. An endpoint composes an explicit Protocol decoder with Runtime's codec-agnostic entrypoint. This is a stronger boundary than the original proposal.
 
-Runtime’s optional `raw-rand` operation composes the existing call primitive
-with Protocol’s passive raw_rand codec. Only that feature selects Protocol.
-The executor and entrypoint generator continue to accept raw bytes and explicit
-codecs.
+Runtime's opt-in `raw-rand`, `schnorr` and `icp-ledger` capabilities compose
+the call primitive with Protocol's passive codecs. The executor and entrypoint
+generator continue to accept raw bytes and explicit codecs.
 
 Platform has no Protocol or Runtime dependency. Native packet code may use its certificate parser and upstream native transport identities; it must not pull in external Candid DTOs. If a shared native format genuinely requires both owners, compose them in the consuming application first.
 
-Browser remains a separate ESM package. Qualification remains a private workspace with no reverse production dependency. Do not create packages merely to hold tooling or accommodate a preferred directory diagram.
+Qualification remains a private workspace with no reverse production dependency.
+Do not create packages merely to hold tooling or accommodate a preferred
+directory diagram.
 
 ## 4 Canonical identity and type custody
 
@@ -62,12 +72,11 @@ Types owns a single canonical Rust Principal and Account identity across product
 
 Byte equality does not imply Cargo type identity. Record package name, version, source and resolved feature closure at every actual crossing. Do not combine a local Types package with a published Runtime that selects a different source identity and describe that as unified.
 
-Product dependencies use a compatible Types requirement (`0.21.2`, admitting
-`>=0.21.2, <0.22.0`); canonical identity is proved by the resolved Cargo graph,
-not by exact-pinning every consumer to one patch. Locks retain the qualified
-selection. Historical registry qualification oracles may pin their selected
-version exactly. Runtime's macros and singleton guard remain exact-version
-dependencies because they are implementation support packages released together.
+Product dependencies use a compatible Types requirement. The
+[workspace manifest](../Cargo.toml) declares the current floor. Verify canonical
+identity in the resolved Cargo graph and record the qualified selection in the
+lockfile. Historical registry comparisons may use exact pins. Runtime's macros
+and singleton guard use exact-version dependencies and release together.
 
 Initial experiments may depend on published Types. This is a dependency choice, not rewrite progress. Transfer source ownership only after choosing one publisher and qualifying the local cohort. Do not republish an unchanged Types package simply because it now resides in a new checkout.
 
@@ -149,17 +158,28 @@ The reviewed contract must distinguish:
 
 Dropping a handle is not cancellation. Any explicit cancellation API means stopping local polling; it does not cancel remote execution. A live physical call remains a transport obligation after its task loses interest.
 
-No user future poll, arbitrary waker clone/drop, destructor or user hook may run while mutable executor/completion state is borrowed. Test reentrancy from destruction, not only ordinary polling. Keep unsafe callback-ABI transfer in one reviewed boundary with written ownership and rollback preconditions.
+No user future poll, arbitrary waker clone/drop, destructor or user hook may run
+while mutable executor or completion state is borrowed. Test reentrancy during
+destruction and polling. The safe registry owns callback registrations. The IC
+callback environment carries only the integer handle. Keep the Wasm imports and
+wrappers in the reviewed boundary and preserve its rollback preconditions.
+[Approved Runtime IC0 boundary](qualification/runtime-ic0-boundary.md)
 
-For Scheduling, supply a bounded read-only task observation through an opaque handle: running, completed or locally terminated with a reason, where that state has actually committed. Do not promise a user callback on every trap. The timer's committed dispatch record must cover initial execution traps before a task handle can be returned. If cleanup cannot establish termination, Scheduling must retain uncertainty rather than start another attempt.
-
-This observation is an additive requirement, not a claim that the current Runtime already supplies it. Prove it in an installed canister before accepting the new Scheduling recovery contract.
+Scheduling recovery depends on bounded read-only task observations through an
+opaque handle. Report only committed running, completed or locally terminated
+states. The timer's committed dispatch record must cover initial execution traps
+before a task handle can be returned. If cleanup cannot establish termination,
+Scheduling must retain uncertainty. The installed timer fixture records the
+observed Runtime behavior. Consumer recovery still requires installed evidence
+for the consumer's own dispatch and retry policy. [Timer qualification](qualification/runtime-timers.md)
 
 Evaluate the existing executor against this model. Retain individual sound mechanisms where they fit; replace redundant state, overly broad public context manipulation or invalid ownership assumptions. Do not introduce a second executor for comparison inside one canister. Use separate artifacts.
 
 ## 7 Entrypoints and system access
 
-Runtime owns one explicit-codec entrypoint generator. It handles argument capture, declared guards, execution context and reply ownership. It neither selects Candid implicitly nor imports Protocol.
+Runtime owns one entrypoint generator with explicit codecs. The generator
+handles argument capture, declared guards, execution context and reply ownership.
+Codec selection belongs to the caller.
 
 An endpoint names its decoder and encoder, or explicitly selects raw/manual reply behavior. Application Wire codecs remain application dependencies. Protocol schema macros generate mappings only; they do not generate independent Wasm entrypoints.
 
@@ -253,15 +273,23 @@ Cryptographic primitives remain admitted external implementations. Rebuild only 
 
 ## 10 Native and browser integration
 
-Native integration exposes the actual upstream Agent identity and typed native packet inspection. It must retain original packet bytes and selected-buffer boundaries; decoding or re-encoding a packet does not recreate authenticated original evidence.
+Platform's native integration uses `ic-transport-types` for transport types.
+Preserve original packet bytes and selected-buffer boundaries. Re-encoding a
+packet cannot recover the authenticated original evidence.
 
-Agent network authentication and the portable evidence verifier have explicit roles. Where an adapter combines them, pass explicit trust inputs and document which verifier establishes which claim. Do not imply that two different policies are equivalent because both return success.
+Network authentication and portable evidence verification have explicit roles.
+Where an adapter combines them, pass explicit trust inputs and document which
+verifier establishes each claim.
 
-Keep browser exports explicit by subpath and preserve upstream SDK class identity. Do not build another Principal implementation, generic CBOR export or Rust-crypto equivalent in TypeScript. Keep roots, byte custody, transport selection and retries explicit. The packed npm consumer is the distribution proof, not a source-directory test.
+The native read and ingress modules and their dependencies are target-gated
+out of Wasm builds. The original design proposed rejecting native-only feature
+selection at compile time. Current Wasm checks use the shipped target gates.
+[Platform manifest](../crates/ic-platform/Cargo.toml) · [Module gates](../crates/ic-platform/src/lib.rs)
 
-Select native-on-Wasm rejection for the replacement: choosing a native-only capability on a Wasm target must emit a clear compile error. This is a deliberate break from the currently target-gated silent exclusion. Test both the negative case and all supported portable profiles. Do not run Wasm all-features and treat the intentional rejection as a product failure.
-
-Browser does not release merely because Rust changes. A reviewed unchanged browser component may stay unchanged; that is not counted as rewritten code.
+The browser package belongs to the legacy baseline. If browser integration is
+considered again, preserve explicit export subpaths, upstream SDK class identity,
+selected-buffer boundaries and explicit roots and transport policy. Qualify the
+packed npm consumer for distribution.
 
 ## 11 Feature and release contracts
 
@@ -279,9 +307,12 @@ All defaults remain empty. Feature names express capabilities with measurable de
 | Portable verification | Runtime, Agent, Candid and transport |
 | Native integration | All production Wasm artifacts |
 
-Do not reduce feature count by merging incompatible dependency closures. Preserve exact upstream certification identity; an Agent pin can constrain the admitted certification major. Resolve that constraint explicitly rather than copying certificates between incompatible versions.
+Keep capability-specific dependency closures and preserve exact certification
+type identity wherever public types cross a package boundary.
 
-Types, Runtime, Protocol and Platform have separate release groups; Runtime includes its exact guard and macros. Browser is separate. A group boundary is not automatic permission to skip qualification.
+Types, Runtime, Protocol and Platform have separate release groups. Runtime
+includes its exact guard and macros. Each selected group retains its
+qualification obligations.
 
 Use one reviewed profile catalog for obligations, feature/target closure, commands, input identity, required host and artifact. Generate execution entrypoints from it. Remove parallel handwritten rosters and Make-regex extraction only once equivalent admission tests pass.
 
@@ -317,9 +348,10 @@ The companion plan defines ordering and release gates. Unresolved launch-critica
 
 # Migration and qualification
 
-Status: proposed implementation sequence, 15 November 2026. Replaces the supplied Migration and qualification plan and implements the architecture above.
-
-This is a hard cut of internal Rust APIs with preservation of required external behavior. It is not a bulk source migration. Delete the two superseded active drafts only after these replacement files occupy their intended repository paths; preserve historical evidence in version control.
+Historical implementation sequence from 15 November 2026. The imperatives below
+record the original hard-cut plan and its acceptance rationale. Use current
+consumer requirements and qualification records to determine what remains.
+Sibling source edits and publication require their own authorization.
 
 ## 1 Start with contracts and evidence
 
