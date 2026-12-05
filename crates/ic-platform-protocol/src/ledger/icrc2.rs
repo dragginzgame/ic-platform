@@ -2,7 +2,7 @@
 
 use super::{
     EncodeError, Future, GenericError, InsufficientFunds, Nat,
-    top_up::{BadBurn, BadFee, TransferDuplicate},
+    icrc1::{BadBurn, BadFee, TransferDuplicate},
 };
 use crate::candid::{
     self, Decode, Error, Limits, Reader, Schema,

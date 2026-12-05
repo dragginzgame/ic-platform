@@ -7,6 +7,7 @@ Return to the [group index](../../CHANGELOG.md).
 
 ### 🛠️ Tooling
 
+- Adopt Toko Tooling 0.48.5 with updated guidance for fleet dependency reports.
 - Adopt Toko Tooling 0.48.4, which restores release metadata after failed
   preparation under macOS Bash 3.2.
 

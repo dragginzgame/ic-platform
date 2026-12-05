@@ -7,7 +7,7 @@ use candidate_types::{Account, Principal as CandidatePrincipal};
 use ic_platform_protocol::{
     candid::{Error, Limits},
     ledger::{
-        self,
+        self, icrc1,
         top_up::{
             self, Icrc1TransferArgs, Icrc1TransferError as TransferError,
             Icrc1TransferResult as TransferResult, NotifyTopUpArgs,
@@ -114,6 +114,56 @@ enum FutureResult {
 }
 
 #[test]
+fn escrow_transfer_restores_exact_request_bytes() {
+    let memo: Vec<u8> = (0..32).collect();
+    for (source, recipient, fee, memo, time) in [
+        (
+            Some([1; 32]),
+            Some([2; 32]),
+            Some(10_000_u64),
+            Some(memo),
+            Some(u64::MAX),
+        ),
+        (None, None, None, None, None),
+        (Some([0; 32]), None, Some(0), Some(vec![]), Some(0)),
+    ] {
+        let args = icrc1::TransferArgs {
+            from_subaccount: source,
+            to: Account {
+                owner: CandidatePrincipal::from_slice(&[3]),
+                subaccount: recipient,
+            },
+            amount: u64::MAX.into(),
+            fee: fee.map(Into::into),
+            memo: memo.clone(),
+            created_at_time: time,
+        };
+        let original = args.encode(512).unwrap();
+        let saved = serde_json::to_vec(&args).unwrap();
+        let restored: icrc1::TransferArgs = serde_json::from_slice(&saved).unwrap();
+        assert_eq!(restored.encode(original.len()).unwrap(), original);
+        assert_eq!(
+            args.encode(original.len() - 1),
+            Err(ledger::EncodeError::OutputLimit)
+        );
+        assert_eq!(
+            candid::decode_one::<TransferWire>(&original).unwrap(),
+            TransferWire {
+                from_subaccount: source.map(Vec::from),
+                to: AccountWire {
+                    owner: Principal::from_slice(&[3]),
+                    subaccount: recipient.map(Vec::from)
+                },
+                amount: u64::MAX.into(),
+                fee: fee.map(Into::into),
+                memo,
+                created_at_time: time,
+            }
+        );
+    }
+}
+
+#[test]
 fn exact_transfer_and_notification_arguments() {
     let cmc: CandidatePrincipal = "rkp4c-7iaaa-aaaaa-aaaca-cai".parse().unwrap();
     let beneficiary: CandidatePrincipal = "ryjl3-tyaaa-aaaaa-aaaba-cai".parse().unwrap();
@@ -216,7 +266,7 @@ fn assert_reply<T: std::fmt::Debug + PartialEq>(
 
 #[test]
 fn complete_icrc1_outcomes() {
-    use top_up::decode_icrc1_transfer as decode;
+    use icrc1::decode_icrc1_transfer as decode;
     let large = "340282366920938463463374607431768211456";
     assert_reply(
         Ok::<_, TransferErrorWire>(large.parse::<Nat>().unwrap()),

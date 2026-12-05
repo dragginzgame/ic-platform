@@ -1,6 +1,7 @@
 //! ICP and cycles-ledger formats, without transport.
 //! Duplicate, refusal and uncertain observations never authorize another operation.
 
+pub mod icrc1;
 pub mod icrc2;
 pub mod top_up;
 

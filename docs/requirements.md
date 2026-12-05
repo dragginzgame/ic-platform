@@ -118,6 +118,10 @@ reported by success or Duplicate, and distinct CMC credit, processing, refusal,
 refund and unknown outcomes. Toko retains transport, spending authority,
 journaling, replay decisions and installed acceptance.
 
+Toko escrow payouts and refunds require reproducible ICRC-1 transfers with a
+32-byte memo and full success or duplicate block indices. The Protocol
+`ledger::icrc1` codec owns these wire guarantees. Toko owns settlement.
+
 Toko's approved wallet payments require [bounded ICRC-2 transfer-from codecs](qualification/management-ledger.md#icrc-2-approved-debits)
 that preserve exact request arguments and distinguish duplicate blocks, ledger
 refusals, unknown outcomes and malformed replies. Toko owns currency admission,

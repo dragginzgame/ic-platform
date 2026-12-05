@@ -3,7 +3,11 @@
 //! Callers choose the destination, fee and timestamp and retain the original
 //! transfer identity. Decoding an outcome supplies no spending or replay policy.
 
-use super::{EncodeError, Future, GenericError, InsufficientFunds, Nat};
+pub use super::icrc1::{
+    BadBurn, BadFee, ICRC1_TRANSFER_METHOD, Icrc1TransferError, Icrc1TransferResult,
+    TransferDuplicate, decode_icrc1_transfer,
+};
+use super::{EncodeError, Nat};
 use crate::candid::{
     self, Decode, Error, Limits, Reader, Schema,
     encode::{Encode, Writer},
@@ -12,8 +16,6 @@ use crate::candid::{
 use ic_platform_types::{Account, Principal, Subaccount};
 use serde::{Deserialize, Serialize};
 
-/// ICP ledger method for an ICRC-1 transfer.
-pub const ICRC1_TRANSFER_METHOD: &str = "icrc1_transfer";
 /// Cycles Minting Canister method for notifying a top-up payment.
 pub const NOTIFY_TOP_UP_METHOD: &str = "notify_top_up";
 /// The CMC top-up operation memo as an eight-byte little-endian ICRC-1 blob.
@@ -68,82 +70,6 @@ impl Encode for Icrc1TransferArgs {
         Some(self.created_at_time).write(writer)?;
 
         self.amount.write(writer)
-    }
-}
-
-projection! {
-    ///
-    /// BadFee
-    /// Transfer fee refusal with the ledger-reported fee.
-    ///
-
-    BadFee {
-        /// Expected fee in the ledger's smallest units.
-        3725446591 => expected_fee: Nat [required],
-    }
-}
-
-projection! {
-    ///
-    /// BadBurn
-    /// Burn amount refusal with the ledger-reported minimum.
-    ///
-
-    BadBurn {
-        /// Minimum burn amount in the ledger's smallest units.
-        2765068699 => min_burn_amount: Nat [required],
-    }
-}
-
-projection! {
-    ///
-    /// TransferDuplicate
-    /// The ledger's observation of the original transfer.
-    ///
-
-    TransferDuplicate {
-        /// Original ledger block index.
-        326934155 => duplicate_of: Nat [required],
-    }
-}
-
-projection! {
-    ///
-    /// Icrc1TransferError
-    /// A transfer refusal, duplicate, or unknown error variant.
-    ///
-
-    open Unknown enum Icrc1TransferError {
-        /// Other ledger error with its code and diagnostic.
-        260448849 => GenericError(GenericError),
-        /// Ledger reports temporary unavailability.
-        658180290 => TemporarilyUnavailable,
-        /// Burn amount refusal.
-        1093787796 => BadBurn(BadBurn),
-        /// Original transfer block.
-        1122632043 => Duplicate(TransferDuplicate),
-        /// Fee mismatch.
-        2142953889 => BadFee(BadFee),
-        /// The timestamp is ahead of ledger time.
-        2608432112 => CreatedInFuture(Future),
-        /// The timestamp is too old.
-        3373249171 => TooOld,
-        /// Reported balance is insufficient.
-        4206284395 => InsufficientFunds(InsufficientFunds),
-    }
-}
-
-projection! {
-    ///
-    /// Icrc1TransferResult
-    /// The ledger-reported transfer outcome.
-    ///
-
-    open Unknown enum Icrc1TransferResult {
-        /// Successful transfer block index.
-        17724 => Ok(Nat),
-        /// Ledger-reported refusal or duplicate.
-        3456837 => Err(Icrc1TransferError),
     }
 }
 
@@ -232,17 +158,6 @@ pub fn top_up_subaccount(beneficiary: &Principal) -> Subaccount {
     account[1..][..bytes.len()].copy_from_slice(bytes);
 
     account
-}
-
-/// Decodes one complete ICRC-1 transfer result.
-///
-/// Unknown variant payloads are traversed under the skipping budget and only the
-/// selected label is retained. Keep the original reply bytes if needed.
-///
-/// # Errors
-/// Refuses malformed, unsupported, over-budget or trailing input.
-pub fn decode_icrc1_transfer(bytes: &[u8], limits: Limits) -> Result<Icrc1TransferResult, Error> {
-    candid::decode(bytes, limits)
 }
 
 /// Decodes one complete CMC top-up notification result.

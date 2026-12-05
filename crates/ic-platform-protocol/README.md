@@ -55,6 +55,11 @@ With `ledger`, `ledger::icrc2::TransferFromArgs::encode` encodes an approved deb
 and `decode_transfer_from` preserves success blocks, duplicate blocks, ledger
 refusals and unknown labels. See the [ICRC-2 wire and replay contract](../../docs/qualification/management-ledger.md#icrc-2-approved-debits).
 
+With `ledger`, `ledger::icrc1::TransferArgs::encode(maximum_bytes)` encodes a
+general transfer with the original memo, timestamp, fee and subaccounts.
+`ledger::icrc1::decode_icrc1_transfer` preserves arbitrary-natural success and
+duplicate block indices and returns typed ledger refusals.
+
 The `ledger::top_up` module encodes exact-fee, timestamped ICP transfers with
 eight-byte memos and CMC notifications of the original payment block. Bounded
 decoders distinguish duplicates, refunds, other reported refusals and unknown

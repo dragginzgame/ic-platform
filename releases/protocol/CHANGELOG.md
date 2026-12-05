@@ -1,5 +1,13 @@
 # Protocol changelog
 
+## [0.3.14] - 2026-12-05
+
+### ➕ Added
+
+- Encode general ICRC-1 transfers with caller-supplied memo bytes for escrow
+  payouts and refunds. Replay preserves optional fields and the original memo.
+  [Platform #60 — Expose bounded ICRC-1 transfers for escrow payouts and refunds](https://github.com/dragginzgame/ic-platform/issues/60)
+
 ## [0.3.13] - 2026-12-05
 
 ### ➕ Added
