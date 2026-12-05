@@ -23,7 +23,7 @@ curve25519-dalek = { version = "5.0.0", default-features = false }
 ed25519-dalek = { version = "3.0.0", default-features = false }
 ic-certification = { version = "3.2.0", default-features = false }
 ic-platform-macros = { path = "crates/ic-platform-macros", version = "=0.23.32", default-features = false }
-ic-platform-protocol = { path = "crates/ic-platform-protocol", version = "0.3.14", default-features = false }
+ic-platform-protocol = { path = "crates/ic-platform-protocol", version = "0.3.15", default-features = false }
 ic-platform-runtime-guard = { path = "crates/ic-platform-runtime-guard", version = "=0.23.32", default-features = false }
 ic-platform-types = { path = "crates/ic-platform-types", version = "0.21.6", default-features = false }
 ic-representation-independent-hash = "4.0.1"

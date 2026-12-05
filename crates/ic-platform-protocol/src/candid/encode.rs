@@ -233,6 +233,16 @@ impl<T: Encode> Encode for Option<T> {
         Ok(())
     }
 }
+#[cfg(feature = "nns-neurons")]
+impl<T: Encode> Encode for [T; 1] {
+    const SCHEMA: Schema = Schema::Vector(&T::SCHEMA);
+
+    fn write(&self, writer: &mut Writer<'_>) -> Result<()> {
+        writer.unsigned(1)?;
+        self[0].write(writer)
+    }
+}
+
 impl<T: Encode> Encode for Vec<T> {
     const SCHEMA: Schema = Schema::Vector(&T::SCHEMA);
     fn write(&self, writer: &mut Writer<'_>) -> Result<()> {

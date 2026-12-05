@@ -15,6 +15,7 @@ pub mod caffeine;
     feature = "management-chunks",
     feature = "management-snapshots",
     feature = "caffeine",
+    feature = "nns-neurons",
     feature = "sns-neurons"
 ))]
 pub mod candid;
@@ -30,6 +31,10 @@ pub mod management;
 pub mod management_chunks;
 #[cfg(feature = "management-snapshots")]
 pub mod management_snapshots;
+#[cfg(any(feature = "nns-neurons", feature = "sns-neurons"))]
+mod neuron;
+#[cfg(feature = "nns-neurons")]
+pub mod nns;
 #[cfg(feature = "registry-placement")]
 pub mod placement;
 #[cfg(feature = "raw-rand")]

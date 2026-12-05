@@ -1,12 +1,12 @@
 //! Selected SNS Governance neuron observations, without collection or entitlement policy.
 //! Decode success authenticates nothing. IDs, permission codes and amounts remain raw.
 
-pub use crate::candid::encode::EncodeError;
 use crate::candid::{
     self, Decode, Error, Limits, Reader, Schema,
     encode::{Encode, Writer},
     projection::{absent, projection},
 };
+pub use crate::{candid::encode::EncodeError, neuron::DissolveState};
 use ic_platform_types::Principal;
 use serde::{Deserialize, Serialize};
 
@@ -61,20 +61,6 @@ projection! {
         302796462 => principal: Option<Principal> [strict_optional],
         /// Raw signed codes, retaining unknown values and order.
         2192336682 => permission_type: Vec<i32> [required],
-    }
-}
-
-projection! {
-    ///
-    /// DissolveState
-    /// Distinct delay versus absolute dissolve time.
-    ///
-
-    enum DissolveState {
-        /// Raw delay in seconds.
-        1620537965 => DissolveDelaySeconds(u64),
-        /// Raw absolute timestamp in seconds.
-        4238420994 => WhenDissolvedTimestampSeconds(u64),
     }
 }
 

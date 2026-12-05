@@ -320,6 +320,7 @@ pub(crate) enum Schema {
         feature = "registry-placement",
         feature = "management-snapshots",
         feature = "caffeine",
+        feature = "nns-neurons",
         feature = "sns-neurons"
     ))]
     Variant(&'static [(u32, &'static Schema)]),
@@ -364,6 +365,7 @@ impl Reader<'_, '_> {
         feature = "registry-placement",
         feature = "management-snapshots",
         feature = "caffeine",
+        feature = "nns-neurons",
         feature = "sns-neurons"
     ))]
     pub(crate) fn variant(&mut self, id: Id) -> Result<(u32, Id)> {
@@ -495,6 +497,7 @@ pub(crate) const fn schema_valid(schema: &Schema) -> bool {
             feature = "registry-placement",
             feature = "management-snapshots",
             feature = "caffeine",
+            feature = "nns-neurons",
             feature = "sns-neurons"
         ))]
         Schema::Variant(fields) => fields_valid(fields),

@@ -44,6 +44,12 @@ errors. Application admission and
 settlement stay with the caller; see the
 [Blob supplier contract](../../docs/qualification/blob-suppliers.md).
 
+With `nns-neurons`, pass `nns::encode_list_neurons(id, maximum_bytes)` to NNS
+Governance’s `list_neurons` query. Pass its reply and explicit Candid limits to
+`nns::decode_list_neurons`. Inspect `full_neurons` for the requested ID before
+using controller, hot keys, stake, creation time or dissolve state. The caller
+owns reply authentication and claim eligibility.
+
 `sns-neurons` supplies bounded SNS get/list request encoders and selected raw
 neuron/error decoders. IDs, permission codes, stake and dissolve fields remain
 consumer evidence. Independently, `ledger` supplies zero-argument ICRC display

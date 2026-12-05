@@ -1,5 +1,13 @@
 # Protocol changelog
 
+## [0.3.15] - 2026-12-05
+
+### ➕ Added
+
+- Read full neuron records from NNS Governance with a bounded, single-ID
+  `list_neurons` request and explicit response limits.
+  [Platform #62 — Supply a bounded NNS Governance public neuron reader](https://github.com/dragginzgame/ic-platform/issues/62)
+
 ## [0.3.14] - 2026-12-05
 
 ### ➕ Added

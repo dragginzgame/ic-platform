@@ -5,6 +5,7 @@
 #[cfg(any(
     feature = "management-snapshots",
     feature = "caffeine",
+    feature = "nns-neurons",
     feature = "sns-neurons"
 ))]
 pub(crate) mod encode;

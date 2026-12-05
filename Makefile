@@ -576,6 +576,15 @@ qualify-management-ledger: qualification-tooling-check
 	node qualification/engine-view-wasm.mjs ledger
 	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)" --package ic-platform-protocol --no-default-features --features ledger --forbid-pattern '^(ic-platform-runtime|ic-agent|candid|ic-management-canister-types)$$' --require ic-platform-types=1
 
+.PHONY: qualify-nns-neurons
+qualify-nns-neurons: qualification-tooling-check
+	cargo clippy --locked -p ic-platform-protocol --no-default-features --features nns-neurons --all-targets -- -D warnings
+	cargo check --locked -p ic-platform-protocol --no-default-features --features nns-neurons --target wasm32-unknown-unknown
+	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p ic-platform-protocol --no-default-features --features nns-neurons --no-deps
+	cargo clippy --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features nns-neurons --test nns -- -D warnings
+	cargo test --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features nns-neurons --test nns
+	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)" --package ic-platform-protocol --no-default-features --features nns-neurons --forbid-pattern '^(ic-platform-runtime|ic-agent|candid|ic-management-canister-types|num-bigint|sha2)$$' --require ic-platform-types=1
+
 .PHONY: qualify-sns-neurons
 qualify-sns-neurons: qualification-tooling-check
 	cargo clippy --locked -p ic-platform-protocol --no-default-features --features sns-neurons --all-targets -- -D warnings

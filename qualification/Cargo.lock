@@ -1140,7 +1140,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-protocol"
-version = "0.3.14"
+version = "0.3.15"
 dependencies = [
  "crc32fast",
  "ic-platform-types 0.21.6",

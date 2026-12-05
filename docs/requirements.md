@@ -362,6 +362,13 @@ supplies the published Platform #20 contract, including provisional/ledger creat
 settings, exact install/upgrade arguments, complete duplicate/error outcomes and
 canonical balance/fee accounts. Production Canic migration remains separate.
 
+For Toko claims, Protocol’s `nns-neurons` feature requests one numeric ID from
+NNS Governance and projects the returned full neurons. Toko checks the ID,
+principal authority, thresholds and per-vendor caps. Run `make qualify-nns-neurons`
+for independent named Candid fixtures, standalone feature checks and graph admission.
+[Platform #62](https://github.com/dragginzgame/ic-platform/issues/62) ·
+[NNS Governance interface](https://github.com/dfinity/ic/blob/ce818f2fb26773976b05b965ca4233628b444da6/rs/nns/governance/canister/governance.did)
+
 The [SNS/ICRC supplier contract](qualification/sns-neurons.md) implements the
 Platform #21 codec boundary in Protocol: selected raw neuron observations,
 governance errors, exact optional requests and independent ledger display
