@@ -1,5 +1,8 @@
 # Query hard-cut qualification
 
+For the supported command, source selection and archive replay, see
+[current Query qualification](#current-query-qualification).
+
 ## Actual Query delivery reconciled — 17 November 2026
 
 [Platform #4 — Complete Query’s hard cut from legacy Platform](https://github.com/dragginzgame/ic-platform/issues/4)

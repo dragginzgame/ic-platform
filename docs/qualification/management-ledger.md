@@ -4,7 +4,8 @@ Protocol 0.3.0 updates this boundary: management requests use the complete
 thirteen-field CanisterSettings, CMC keeps CreationSettings, and status now
 requires version. Ordinary creation and chunked installation are also supplied.
 See [current migration and retained-byte evidence](canic-management.md).
-The earlier release scope and observations below remain historical evidence.
+The public mapping below covers the current workspace. The dated release and
+fixture records identify their own tested scopes.
 
 Protocol 0.2.7 supplies
 [Platform #20](https://github.com/dragginzgame/ic-platform/issues/20) and the
@@ -17,7 +18,7 @@ Protocol 0.2.7 is published; see [delivery evidence](https://github.com/dragginz
 | --- | --- |
 | `management` | `ProvisionalCreateArgs::encode`, `UpdateSettingsArgs::encode`, `InstallCodeArgs::encode`, `decode_created` |
 | Existing status/start/stop | Reuses `management_snapshots::CanisterArgs`, `decode_canister_status`, `decode_empty_response`; these are re-exported by `management` |
-| Creation settings | Controllers; compute, memory, freezing, reserved-cycle and Wasm-memory values; log visibility and environment variables. Fields preserve optional presence. This is the selected CMC-compatible settings record, not every management setting. |
+| Creation settings | Management creation and updates use the thirteen-field `management::CanisterSettings`. CMC creation uses the nine-field `management::CreationSettings`. Both preserve optional field presence. |
 | Installation | Explicit install/reinstall/upgrade; `Upgrade(None)` remains absent flags. Optional skip-pre-upgrade and keep/replace heap policy, exact Wasm/argument bytes, target and sender version remain explicit. |
 | `ledger` | `CreateCanisterArgs::encode`, explicit subnet/filter settings, `decode_created` with every selected success/error payload, and `decode_amount` for arbitrary Nat balances/fees |
 | Accounts | `encode_balance_account(&Types::Account, maximum)`, exact empty `encode_fee_args`, and `icp_account_identifier(&Types::Account)` |
@@ -32,7 +33,9 @@ not an authored cryptographic implementation.
 
 Decoders select exactly one result and share explicit complete-byte, header/type,
 traversal/work, logical-allocation, vector and skipped-work limits. Malformed,
-truncated, trailing, wrong-arity and unknown selected variants refuse. Skipped
+truncated, trailing and wrong-arity replies refuse. Unknown selected variants in
+the cycles-ledger creation result refuse. The transfer and top-up decoders below
+expose unknown labels after bounded payload traversal. Skipped
 fields are still validated under the same budgets. Returned Principal values use
 the canonical Types dependency. Numeric amounts/error codes/block IDs are arbitrary
 Nat; no u64/u128 narrowing occurs. Duplicate retains both its block and optional
@@ -73,6 +76,27 @@ of unknown variants. Standalone Wasm replays three frozen native-Candid vectors
 for Duplicate, credited cycles and refund. The test inputs use public example
 principals and synthetic transaction data. Installed Toko acceptance remains
 with the consumer.
+
+## ICRC-2 approved debits
+
+With the Protocol `ledger` feature, encode the complete request with
+`ledger::icrc2::TransferFromArgs::encode(maximum_bytes)`. A consumer can
+journal the resulting bytes together with the configured ledger principal and
+`ICRC2_TRANSFER_FROM_METHOD` before dispatch. If its reconciliation policy
+calls for replay, it can submit the journaled argument bytes verbatim.
+A missing reply leaves the payment outcome uncertain.
+
+`decode_transfer_from` preserves the arbitrary-natural block reported by
+success or Duplicate and all standard ledger refusal payloads. An unrecognized
+selected label is returned as `Unknown(label)` at its original level. A
+malformed reply or exceeded decoding budget returns a codec error.
+
+The [ICRC-2 consumer fixture](../../qualification/engine-view-consumer/tests/icrc2.rs)
+uses native Candid and the independently declared request and result shapes from
+the [pinned ledger interface](https://github.com/dfinity/ic/blob/ef7a6f9df22d2232ea3833de144428d30df814ef/rs/ledger_suite/icp/ledger.did).
+Run `make qualify-management-ledger` for request field presence, replay after
+restoring the fields, all nine ledger errors, unknown labels, byte limits,
+truncation and trailing bytes. Wasm also replays the shared Duplicate fixture.
 
 ## Provenance and independent qualification
 

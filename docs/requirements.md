@@ -1,29 +1,19 @@
-# Consumer requirements for the rebuild
+# Consumer requirements
 
-This contract/proof map implements [DESIGN.md](DESIGN.md), based on a
-read-only Platform issue review on 2026-11-15. GitHub owns issue status and
-resolution history. This is not a complete consumer inventory or a duplicate
-issue tracker. No row establishes replacement qualification.
+This ledger maps consumer contracts to their implementation and qualification.
+Use the [qualification handoff](qualification/README.md) to find tested cohorts
+and the [release records](../CHANGELOG.md) for delivered versions. GitHub tracks
+issue status. The original November 2026 review is retained where it identifies
+a wire contract, consumer obligation or source of evidence.
 
-The two old-repository obligations were migrated to:
-[Registry settings #3](https://github.com/dragginzgame/ic-platform/issues/3)
-and [crypto/Agent advisory #4](https://github.com/dragginzgame/ic-platform/issues/4).
-Old #169 and #50 were closed as migrated at the maintainer's request; their
-links below remain provenance, not active work queues or claims of completion.
+## Cloud Engine projection for Query
 
-## First slice: Cloud Engine projection
-
-The named consumer contract is Query's selected `getEngineViews` topology read,
-recorded in [Platform #168](https://github.com/dragginzgame/ic-platform-legacy/issues/168).
-The design pins old Platform source to
-`c24e3a59583eabcf5b6bb87987269c13a209a51f`. Read-only inspection found Query HEAD
-`263a8e92da873543825c25e7dd6530c4db5ab673`, with the actual caller in
-`crates/ic-topology/src/cloud_engine/engine/mod.rs`: `collect` encodes one ID and
-decodes through `decode_get_engine_views_response_with_skip_limit`; `project`
-owns result binding and relationship admission. Its contract is
-`docs/design/cloud-engine-topology.md`. Both inspected files are tracked and
-unchanged against HEAD; the checkout has unrelated dirty work. This pins the
-existing caller, not adoption or qualification of a replacement.
+Query's `getEngineViews` caller encodes a topology request and decodes the
+selected fields. Query owns result binding and relationship admission. The
+original contract was reviewed at Query commit
+`263a8e92da873543825c25e7dd6530c4db5ab673`.
+[Original obligation](https://github.com/dragginzgame/ic-platform-legacy/issues/168) ·
+[Current Query qualification](qualification/query-hard-cut.md#current-query-qualification)
 
 The [#168 delivery record](https://github.com/dragginzgame/ic-platform-legacy/issues/168#issuecomment-6892377968)
 reports publication in Platform 0.33.7 at
@@ -58,24 +48,19 @@ the surface grows; EngineView alone cannot prove general variant support.
 
 ## Auth execution requirements (implemented)
 
-The maintainer selected these gaps as the next Runtime release priority after
-Auth's review of Platform source `ea359de` and Runtime 0.23.9. They are retained
-consumer requirements, not intentionally retired behavior.
-Independent publication of the implemented slices did not qualify Auth migration.
+Auth requires the following Runtime capabilities together in its installed
+fixture. The original review covered Platform source `ea359de` and Runtime
+0.23.9. The implementation and subsequent consumer runs are recorded below.
 
 | Required capability | Owner and acceptance evidence |
 | --- | --- |
 | Caller, canister identity and IC system time | Runtime system APIs using canonical Types. Verify actual caller/canister bytes and IC-provided time in installed executions; preserve execution-context restrictions. Time access does not establish application freshness or authorization. |
 | Certification-root publication and certificate retrieval | Runtime system APIs. Verify the required root size and exact bytes, query certificate presence/absence and context behavior, and independently authenticate the resulting installed certificate against the published root. Retrieval alone does not authenticate evidence. |
-| Query and lifecycle exports used by Auth | Runtime's single generator and coordinated macro package. Inventory the exact Auth entrypoint kinds before implementation; qualify their exported ABI, permitted contexts and lifecycle behavior in Auth's installed fixture. Preserve stop/drain/upgrade/start without callback persistence or a new Runtime pre-upgrade guard. |
+| Query and lifecycle exports used by Auth | Runtime's single generator and coordinated macro package. Verify the ABI, permitted contexts and lifecycle behavior of Auth's entrypoints in its installed fixture. Preserve stop/drain/upgrade/start without callback persistence or a new Runtime pre-upgrade guard. |
 | Guard/decode/encode integration | Explicit Runtime entrypoint composition. Qualify guard and pre-copy ordering, decoder failures, explicit encoding and exactly one reply owner, including manual and automatic replies required by Auth. Keep application authorization and codec selection in the consumer. |
 
-Implement the system observations and certification boundary first, then the
-required export/composition modes, and qualify them together through Auth's actual
-installed fixture. Use read-only pinned Auth source in an isolated qualification
-workspace here; this priority grants no sibling migration or delivery authority.
-Do not substitute import renaming, compatibility shims or a synthetic-only fixture
-for the missing behavior and real consumer proof.
+Qualification exercises pinned Auth source in an isolated workspace against
+the candidate Runtime, including system observations and export composition.
 
 Acceptance for this work includes native/Wasm boundary and compile-fail checks,
 installed positive/refusal cases, one canonical Types source and one executor,
@@ -132,6 +117,11 @@ needed by Toko. Preserve the original transfer fields, the ledger block
 reported by success or Duplicate, and distinct CMC credit, processing, refusal,
 refund and unknown outcomes. Toko retains transport, spending authority,
 journaling, replay decisions and installed acceptance.
+
+Toko's approved wallet payments require [bounded ICRC-2 transfer-from codecs](qualification/management-ledger.md#icrc-2-approved-debits)
+that preserve exact request arguments and distinguish duplicate blocks, ledger
+refusals, unknown outcomes and malformed replies. Toko owns currency admission,
+escrow and claim identity, payouts and reconciliation. [Platform #59](https://github.com/dragginzgame/ic-platform/issues/59)
 
 [Platform #45](https://github.com/dragginzgame/ic-platform/issues/45) adds the
 opt-in [typed Runtime ICP balance client](qualification/icp-ledger.md). It reads
@@ -190,34 +180,21 @@ unrelated row. Conversely, an isolated codec pass cannot qualify those rows.
 Closed supplying work remains contract evidence; read its resolution and pinned
 implementation before deciding what to reuse or retire.
 
-The opt-in [Registry settings projection](qualification/registry-settings.md)
-now has local wire/refusal tests, shared nested field accounting and independent
-public consumer/Serde tests. Standalone Wasm admission and seven native zero-heap
-workloads pass locally. Ten focused tests and topology/CLI Clippy now pass against
-a source-bound snapshot of Query's implemented settings report using Git-pinned
-Protocol 0.1.0. The later
-[published-cohort qualification](qualification/registry-settings.md#published-cohort-and-delivered-consumer--16-november-2026)
-completes supplier acceptance for #3 with delivered settings source and registry
-Protocol 0.2.3/Types 0.21.1. Query's production dependency delivery remains separate.
-Native-only composition with published Platform's Registry envelope now also
-passes application-error, content-presence, mutation-evidence and refusal tests.
-Envelope and payload budgets are independent; the selected payload's nested
-messages share its allowance. The [consumer evidence](qualification/registry-settings.md#source-bound-query-settings-acceptance--2026-11-16)
-records the exact dirty source/lock and retains the unresolved Agent advisory.
+The [Registry settings projection](qualification/registry-settings.md) preserves
+nested field presence, shares the decoding budget across nested messages and
+has independent native, Serde and standalone Wasm coverage. Its
+[published-cohort record](qualification/registry-settings.md#published-cohort-and-delivered-consumer--16-november-2026)
+identifies the supplier versions that qualified #3. Query's later delivery and
+Agent removal are recorded in the [Query qualification](qualification/query-hard-cut.md).
 
-The [fee/status slice](qualification/cloud-engine-observations.md) adds two
-bounded responses from #166. Literal and published-oracle checks pass locally;
-the separate [marketplace slice](qualification/marketplace-prices.md) now adds
-price rows, bounded arbitrary naturals and all six node classes. Availability
-[responses and application errors](qualification/available-nodes.md) now preserve
-unready/empty distinctions and strict present-page admission. Bounded page
-requests now match the published encoder's bytes; actual Query migration remains
-pending.
-
-The [standalone marketplace Wasm corpus](qualification/marketplace-wasm.md)
-passes for price rows, availability, page requests and fee/status observations.
-This includes 32-bit count overflow and large-natural conversion; installed IC
-execution and actual consumer adoption remain separate.
+For marketplace reads, Protocol preserves [fee and status](qualification/cloud-engine-observations.md),
+[price rows and all six node classes](qualification/marketplace-prices.md), and
+[availability and application errors](qualification/available-nodes.md).
+An unready Registry response and a ready, empty page remain distinct. The
+[Wasm fixtures](qualification/marketplace-wasm.md) exercise pagination,
+32-bit count overflow and large naturals. The
+[Query consumer check](qualification/query-hard-cut.md#current-query-qualification)
+covers the caller and its registry-backed archive.
 
 ## Historical first-slice evidence and remaining design gates
 
@@ -403,6 +380,7 @@ selected codecs; [#24](https://github.com/dragginzgame/ic-platform/issues/24)
 retains the closure evidence. Canic adoption of anonymous transport remains a
 separate consumer gate; its recorded local adoption and installed journey now
 close #25 without claiming downstream delivery.
+
 ## Canic browser credential signing
 
 Canic requires caller-scoped threshold Ed25519 public keys and signatures.

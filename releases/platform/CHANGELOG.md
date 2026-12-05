@@ -3,6 +3,18 @@
 Release group: `platform`. Covered package: `ic-platform`.
 Return to the [group index](../../CHANGELOG.md).
 
+## [0.35.4] - Unreleased
+
+### 🛠️ Tooling
+
+- Adopt Toko Tooling 0.48.4, which restores release metadata after failed
+  preparation under macOS Bash 3.2.
+
+### 📚 Documentation
+
+- Update the consumer requirements, development guide and Make help to identify
+  the current Query and Auth checks and the standalone Wasm measurement.
+
 ## [0.35.3] - 2026-12-03
 
 ### 🔧 Changed

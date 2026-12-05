@@ -5,6 +5,7 @@ use ic_platform_protocol::{
     candid::{Error, Limits},
     ledger::{
         self,
+        icrc2::{self, TransferFromError, TransferFromResult},
         top_up::{
             self, Icrc1TransferError, Icrc1TransferResult, NotifyTopUpError, NotifyTopUpResult,
         },
@@ -96,6 +97,13 @@ fn replay_top_up_frames(limits: Limits) {
         panic!("expected original transfer block")
     };
     assert_eq!(original.duplicate_of.0.to_string(), large);
+    // Both ledger methods use the same Duplicate payload.
+    assert_eq!(
+        icrc2::decode_transfer_from(duplicate, exact),
+        Ok(TransferFromResult::Err(TransferFromError::Duplicate(
+            original
+        )))
+    );
     assert_eq!(
         top_up::decode_icrc1_transfer(
             duplicate,

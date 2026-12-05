@@ -27,13 +27,10 @@ Registry-settings selections retain their previous dependency closures.
 
 ## Naturals and dependency selection
 
-The optional supplier is num-bigint 0.5.1, already selected by the published
-Platform 0.33.7 qualification oracle. Its locked closure adds num-integer 0.1.47,
-num-traits 0.2.19 and build-only autocfg 1.5.1 to the product workspace. Existing
-lock selections were preserved; the qualification lock adds only the Protocol
-edge for this feature. The separate marketplace graph allowlist requires one
-BigUint supplier and one canonical Types identity. It does not widen EngineView's
-allowlist or admit Runtime, Platform, Agent or registry Candid into production.
+The marketplace feature uses the workspace's optional `num-bigint` dependency.
+The product graph check requires one BigUint supplier and one canonical Types
+identity. The original comparison also used the registry Platform 0.33.7
+decoder. Current qualification uses the independent fixtures described below.
 
 Nat decoding scans the complete unsigned LEB payload under input/work limits,
 then charges a second linear conversion pass, scratch digit bytes and magnitude

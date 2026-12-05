@@ -38,8 +38,8 @@ help:
 	  'qualify-engine-response  Native consumer/Serde proof and Wasm compilation' \
 	  'measure-engine-response  Report fixed-workload logical resource charges' \
 	  'profile-engine-response  Check native heap allocations against retained bounds' \
-	  'measure-engine-wasm    Build, execute and compare standalone decoder Wasm sizes' \
-	  'qualify-engine-wasm    Execute old/new Wasm admission and refusal fixtures' \
+	  'measure-engine-wasm    Report the current decoder probe hash and Wasm sizes' \
+	  'qualify-engine-wasm    Execute the current decoder admission and refusal fixtures' \
 	  'check-protocol-graphs  Enforce selected closures (GRAPH_TARGET defaults to Wasm)' \
 	  'qualify-registry-settings  Test and check the bounded Registry projection' \
 	  'qualify-registry-runtime   Execute Registry Wasm and native heap fixtures' \
@@ -563,8 +563,8 @@ qualify-schnorr: qualification-tooling-check
 qualify-management-ledger: qualification-tooling-check
 	cargo clippy --locked -p ic-platform-protocol --no-default-features --features ledger --all-targets -- -D warnings
 	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p ic-platform-protocol --no-default-features --features ledger --no-deps
-	cargo clippy --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features ledger --test ledger --test top_up -- -D warnings
-	cargo test --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features ledger --test ledger --test top_up
+	cargo clippy --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features ledger --test ledger --test top_up --test icrc2 -- -D warnings
+	cargo test --locked --manifest-path qualification/Cargo.toml -p engine-view-consumer --features ledger --test ledger --test top_up --test icrc2
 	cargo clippy --locked --manifest-path qualification/Cargo.toml -p engine-view-wasm --features ledger --bin ledger-admission -- -D warnings
 	$(ENGINE_WASM_ENV) cargo build --locked --manifest-path qualification/Cargo.toml -p engine-view-wasm --features ledger --bin ledger-admission --release --target wasm32-unknown-unknown --target-dir target/engine-view-wasm/ledger
 	node qualification/engine-view-wasm.mjs ledger

@@ -11,9 +11,8 @@ checks the registry verifier from the 0.35 line. The qualification manifest
 and lock select their versions. The verifiers exchange certificate and principal
 bytes across their distinct Cargo source identities. Legacy decoder
 oracles have been removed; qualification uses independent schemas and literal
-fixtures. Auth's published source supplies the verification and installed
-fixtures. Cargo selects the local Platform, Types and Runtime cohort for those
-callers in an isolated archive.
+fixtures. Auth qualification archives pinned Git source and selects the local Platform,
+Types and Runtime cohort for those callers.
 
 `make qualify-platform-crypto` checks the local Platform primitive
 candidate and executes independent native/Wasm signature vectors.
@@ -274,8 +273,7 @@ per validation batch. See the [timer boundary](qualification/runtime-timers.md).
 `make qualify-types` tests local Principal and Account/Subaccount identity, text and Serde contracts,
 runs strict Clippy and Rustdoc, and compiles its tests for Wasm. It selects the
 local manifest explicitly; Protocol and Runtime now select that same Types source.
-Wasm compilation does not establish execution;
-production consumer migration remains pending. See the
+For executed Wasm coverage, use `make qualify-types-consumer`. See the
 [Types qualification record](qualification/types-principal.md).
 
 `make qualify-types-consumer` compares the independent consumer with published
@@ -292,7 +290,7 @@ make check-engine-request-wasm
 make fmt-check
 ```
 
-These select the Cloud Engine request encoder, not a full future Platform gate.
+The four Engine targets check the Cloud Engine request encoder.
 `make fmt` uses the installed formatting tools for Rust and Cargo manifests.
 Run `make install-hooks` once per clone after preparing tools. This activates the
 canonical Toko Tooling pre-commit hook through repository-local Git configuration; the
@@ -304,7 +302,7 @@ refusal, formatter-failure isolation and preservation of unrelated working edits
 macOS hook behavior remains pending native evidence. Literal-frame unit tests stay with the product;
 the separate public consumer proof lives under `qualification/`.
 
-## Initial contract and implementation boundary
+## Cloud Engine request encoding
 
 `cloud_engine::encode_get_engine_views_args(&[String], max_bytes)` encodes exactly
 one Candid text-vector argument. It preserves empty/Unicode/NUL/whitespace text
@@ -313,15 +311,10 @@ typed output-limit/allocation failures. Request-count limits belong to the calle
 The request-only production dependency graph is empty; the source-only Toko Tooling dev marker is not
 compiled into the product. The default feature set is empty.
 
-The wire contract comes from the selected external method documented in
-[the requirements](requirements.md) and the Candid binary format. The old
-Platform implementation was inspected at the design's pinned source; no source
-or tests were copied. This is not a clean-room claim. The new bounded encoder
-and literal tests are authored here. Request tests do not establish response
-decoding, identity crossing, a general codec, or complete Query migration.
-The response-specific implementation and evidence are described below.
+For the wire contract, consumer ownership and source provenance, see the
+[Cloud Engine requirements](requirements.md#cloud-engine-projection-for-query).
 
-## Selected response decoding
+## Cloud Engine response decoding
 
 Enable `cloud-engine-response` for `EngineView`, `EngineSubnet` and
 `decode_get_engine_views_response`. This feature selects local Types and Serde
@@ -382,8 +375,8 @@ implementation-specific. Local and registry Types select the versions in their w
 identity remains distinct and comparisons cross that boundary only through bytes,
 text or JSON. These focused checks do not establish full Query adoption.
 
-Protocol 0.2.4 adds Registry envelope/record and placement codecs with independent
-literal/schema checks. `make qualify-query-hard-cut` tests current Query callers
+Protocol qualifies Registry envelope, record and placement codecs against independent
+literal frames and schemas. `make qualify-query-hard-cut` tests current Query callers
 against the candidate and verifies the registry-backed topology archive.
 `make qualify-native-read` exercises native signature and HTTP
 refusal tests. See [contracts, evidence and remaining gates](qualification/query-hard-cut.md).
@@ -524,7 +517,7 @@ published versions. Runtime, macros and guard remain coordinated.
 Private qualification packages stay outside product release groups.
 `make deps-list` uses the installed Toko Tooling reader for membership.
 
-### Qualification and publication flow — Platform #26
+### Qualification and publication flow
 
 The release collector runs the full qualification catalog for the selected source.
 

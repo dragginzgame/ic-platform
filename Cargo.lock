@@ -812,7 +812,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-protocol"
-version = "0.3.12"
+version = "0.3.13"
 dependencies = [
  "crc32fast",
  "ic-platform-types",
@@ -1980,9 +1980,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.48.3"
+version = "0.48.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1f9eff8cc1f373928af6a3e6b94eac8387e70d1ed64ee9aa208548e5fd78604a"
+checksum = "2c8c980645a823592a83ee204832d858e161d03c0816d588b7f6e693ff962c9f"
 
 [[package]]
 name = "tower"

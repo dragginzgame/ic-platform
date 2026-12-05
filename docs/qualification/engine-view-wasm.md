@@ -43,14 +43,14 @@ Inputs at observation:
 - Product lock SHA-256: `bc82b53beb5a552bd71eaec7fb07f2062805485e732b5738da236c9633a0df81`.
 - Qualification lock SHA-256: `d3ac9513352fb1abbca5c9b4c00e91cce4fb7994c1a908d1ebceb86c73e5870d`.
 - Product/probe source-inventory SHA-256: `8adf716c5bd1b5e92127e0178ddf2dcd156dd24997d0ee56f092e33252ececc8`.
-  Reproduce with `rg --files crates/ic-platform-protocol qualification/engine-view-wasm | sort | xargs sha256sum | sha256sum`.
-  This identifies working manifests and source, not a commit. Artifacts remain
+  The original inventory command was `rg --files crates/ic-platform-protocol qualification/engine-view-wasm | sort | xargs sha256sum | sha256sum`.
+  This identifies working manifests and source, not a commit. The comparison wrote its artifacts
   under `target/engine-view-wasm/{published,candidate}/wasm32-unknown-unknown/release/`.
 
 ## Executed admission corpus — 2026-11-15
 
-`make qualify-engine-wasm` builds the separate `engine-view-admission` binary for
-each decoder and runs it through `node qualification/engine-view-wasm.mjs admission`.
+The paired run built the separate `engine-view-admission` binary for
+each decoder and ran it through `node qualification/engine-view-wasm.mjs admission`.
 This preserves the original size-probe source and workload. Admission mode
 validates both modules, requires no imports, executes their assertions and emits
 artifact hashes without comparing sizes. The same fixed compiler profile applies.
@@ -77,8 +77,7 @@ Admission evidence SHA-256 identities:
 - Node runner source: `bac62cf39624de07d3d1a0a9e5fa779d10d9c162996277186c3cd076a0fabac7`.
 
 Artifact paths use `engine-view-admission.wasm` in the same two target directories
-listed above. These hashes describe the current working sources and artifacts;
-they do not replace the earlier size-probe evidence.
+listed above. These hashes identify the sources and artifacts of the November 15 admission run.
 
 Toko Tooling 0.44.7 adoption moved the qualification package directly under
 `qualification/`. Historical inventory hashes above remain bound to their

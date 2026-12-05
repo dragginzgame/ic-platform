@@ -1,6 +1,12 @@
 # Protocol changelog
 
-## [0.3.13] - Unreleased
+## [0.3.13] - 2026-12-05
+
+### ➕ Added
+
+- Encode bounded ICRC-2 approved debits and decode ledger replies, preserving
+  arbitrary-precision block indices, duplicate payments and typed refusals.
+  [Platform #59 — Expose bounded ICRC-2 transfer_from codecs for approved wallet payments](https://github.com/dragginzgame/ic-platform/issues/59)
 
 ### 🧪 Testing
 

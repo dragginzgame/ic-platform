@@ -42,7 +42,7 @@ identity boundary, not release readiness of Runtime.
 The executable [profile catalog](../../ci/types-release-profiles.json) retains
 Types' obligations. The complete release collector now runs these with the other
 product obligations in one serial Make graph; see the
-[current flow](../development.md#qualification-and-publication-flow--platform-26).
+[current flow](../development.md#qualification-and-publication-flow).
 
 The obsolete Types-only publisher assumed every other product was unpublished
 and reran its catalog. It has been retired. `types-publication-admission` now

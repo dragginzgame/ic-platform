@@ -1,12 +1,10 @@
 # ic-platform-protocol
 
-Bounded Cloud Engine request encoding and selected response decoding, Registry settings and marketplace projections. Decode does not require Encode. This is a selected protocol surface; it does not restore the legacy facade or general textual DID tooling. Production Query cohort migration remains separate.
-
-Defaults are empty. Use one exact package/source cohort at public Types and
-Runtime boundaries. This release publishes the implemented scope; it does not
-claim completion of the full Platform rebuild or migrate applications.
-
-See the [design and qualification records](https://github.com/dragginzgame/ic-platform/tree/main/docs).
+This crate provides bounded codecs for external Internet Computer protocols,
+including management, ledger, Registry, Cloud Engine and SNS calls. Enable the
+features for the operations you use. Defaults are empty. Response projections
+can decode independently of request encoding. Account and Principal values
+use the canonical `ic-platform-types` identity.
 
 The opt-in `http-request` capability encodes one bounded management HTTP GET
 argument with explicit response size/replication and optional raw body. It adds
@@ -52,6 +50,10 @@ consumer evidence. Independently, `ledger` supplies zero-argument ICRC display
 metadata calls and bounded symbol/decimals decoding alongside canonical Account
 and arbitrary-Nat balance support. See the
 [SNS and ICRC supplier contract](../../docs/qualification/sns-neurons.md).
+
+With `ledger`, `ledger::icrc2::TransferFromArgs::encode` encodes an approved debit
+and `decode_transfer_from` preserves success blocks, duplicate blocks, ledger
+refusals and unknown labels. See the [ICRC-2 wire and replay contract](../../docs/qualification/management-ledger.md#icrc-2-approved-debits).
 
 The `ledger::top_up` module encodes exact-fee, timestamped ICP transfers with
 eight-byte memos and CMC notifications of the original payment block. Bounded

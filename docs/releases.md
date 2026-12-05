@@ -51,5 +51,5 @@ the checkouts are outside the default sibling paths.
    reconcile the retained attempt with the registry before retrying. Start the
    next version with the next development batch.
 
-See [qualification and publication details](development.md#qualification-and-publication-flow--platform-26)
+See [qualification and publication details](development.md#qualification-and-publication-flow)
 for prerequisites, evidence, and recovery. Hosted CI reports its results separately.
