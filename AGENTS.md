@@ -104,7 +104,7 @@ does not establish product or native-host qualification.
   until a qualified replacement exists; do not import historical orchestration
   solely to obtain a green gate or claim native/macOS proof from Linux checks.
 
-- Canister-signature envelope decoding is now implemented as an opt-in unverified
-  capability. Keep the embedded certificate opaque at that stage; no evidence of
+- Canister-signature envelope decoding and authentication are separate opt-in
+  capabilities. Keep the embedded certificate opaque at that stage; no evidence of
   authentication may escape before key/message/witness, authority and explicit
   time policies are checked. Follow the [consumer contract](docs/qualification/canister-signature.md).

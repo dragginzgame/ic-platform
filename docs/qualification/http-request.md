@@ -1,6 +1,6 @@
 # Bounded management HTTP GET arguments — issue #5
 
-Protocol 0.2.3 adds `http-request`, an opt-in capability with no dependencies.
+Protocol’s opt-in `http-request` feature has no production dependencies.
 `http_request::encode_http_get_args(url, body, response_bytes, replicated, max_bytes)`
 encodes exactly one management request. The method is GET; headers are empty;
 transform and pricing version are absent. Response limit and replication are
@@ -15,9 +15,10 @@ was copied. No Principal crosses this narrow API, so no identity dependency is
 needed. Transport, URL validation, cycles and HTTP policy stay with the consumer.
 
 `make qualify-http-request` checks native lint/docs, Wasm compilation and the
-one-package production graph. Two independent decoders accept the full argument:
-upstream Candid 0.10.40 with management types 0.8.0, and the legacy Platform 0.33.7
-consumer schema including pricing version. The test matrix covers absent/empty
+one-package production graph. The native consumer decodes requests with the upstream management
+type and checks the optional pricing field with an independent Candid record.
+The default encoder omits pricing and `encode_http_get_args_v1` supplies version 1.
+The test matrix covers absent/empty
 bodies, arbitrary bytes, UTF-8 and 127/128/16383/16384-byte LEB128 boundaries,
 both replication choices, full u64 response limits, exact-cap success and
 cap-minus-one refusal. A held-reply slot case verifies the little-endian u64 body,
@@ -45,7 +46,6 @@ let encoded = encode_http_get_args(
 
 Select Protocol's `http-request` feature and map the new structured `EncodeError`
 into the consumer's error type. The encoder requires no legacy Platform edge.
-Protocol 0.2.3 is [published and registry-qualified](2026-11-16-runtime-protocol-publication.md).
-This repository has not changed Testkit or run its installed held-reply suite
-against this version. Those remain consumer adoption obligations;
-the schema tests alone do not close the issue's consumer gate.
+The installed held-reply suite belongs to Testkit. The [16 November 2026
+publication record](2026-11-16-runtime-protocol-publication.md) covers the
+registry archive for Protocol 0.2.3.

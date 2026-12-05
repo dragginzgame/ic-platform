@@ -1,17 +1,17 @@
 # Storage synchronous system boundary — issue #6
 
-Runtime 0.23.11 adds `system-raw`, exposing `ic_platform_runtime::raw` on
+The Runtime feature `system-raw` exposes `ic_platform_runtime::raw` on
 `wasm32`. This is a dependency-free synchronous surface for caller-owned IC
 exports. It selects neither Types, the Runtime singleton guard, macros, nor the
 executor. Default features stay empty. Combining it with other Runtime features
 adds their independently declared dependencies; raw operations never initialize
 an executor or callback registry.
 
-## Migration
+## Using the raw API
 
-```toml
-ic-platform-runtime = { version = "=0.23.11", default-features = false, features = ["system-raw"] }
-```
+Enable `system-raw` with default features disabled on the Runtime dependency
+selected by your workspace. See the [published crates](../../README.md#choose-a-published-crate)
+for the coordinated Runtime version.
 
 Build canisters for `wasm32-unknown-unknown`. Replace `use ic_platform_runtime::ic0`
 with `use ic_platform_runtime::raw as ic0`. Existing synchronous argument/caller
@@ -44,7 +44,6 @@ Raw reply calls do not participate in executor reply ownership. Choose one reply
 owner per call; do not mix them with automatic endpoints or managed replies.
 The consumer owns authorization, buffers, offsets, exports and upgrade hooks.
 No codecs, futures, persistent state, allocation or callbacks are introduced.
-Runtime 0.23.11 is [published and independently verified](2026-11-16-runtime-protocol-publication.md).
 
 ## Context and memory contract
 
@@ -69,11 +68,17 @@ Imports and scoped unsafe expectations remain in the approved `call/ic0`
 boundary. The public functions themselves expose safe slices/scalars. Existing
 executor system APIs keep their task-authority semantics unchanged.
 
-## Focused evidence — 2026-11-16
+## Qualifying the selected source
+
+Run `make install-runtime-server` to prepare PocketIC. Use
+`make qualify-runtime-raw` for installed behavior of this checkout and
+`make qualify-storage-runtime` for compilation of the pinned Storage callers.
+Set `STORAGE_SOURCE` if the Storage checkout is outside the
+[default location](../releases.md#release-qualification-prerequisites).
 
 `make qualify-runtime-raw` runs Wasm Clippy/docs, the caller-owned export fixture,
-a 12-case independent ABI harness and installed PocketIC checks. The ABI harness
-admits exactly the nine required imports and verifies nonzero offsets, empty
+the [independent ABI harness](../../qualification/runtime-raw.mjs) and installed
+PocketIC checks. The harness checks the fixture’s complete IC import list and verifies nonzero offsets, empty
 copies/appends/replies, unsigned maximum offsets, caller lengths 0/1/29,
 unchanged diagnostic bytes and fixed counter selector zero. Installed cases prove:
 
@@ -102,3 +107,9 @@ read-path and lookahead examples cover benchmark callers and the instruction
 counter. These are compile checks. Platform's own installed raw Runtime cases
 retain the separate IC context and rollback proof.
 [Platform #52 — Retire the pinned Storage runtime source migration](https://github.com/dragginzgame/ic-platform/issues/52)
+
+## Historical registry evidence
+
+The [16 November 2026 publication record](2026-11-16-runtime-protocol-publication.md)
+binds Runtime 0.23.11, its macros and guard, and Protocol 0.2.3 to the tagged
+source. It retains the archive checksums and publication attempt paths for recovery.

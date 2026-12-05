@@ -62,7 +62,8 @@ not execution of signature-envelope fixtures. The dependency graph excludes BLS,
 Agent, Types, Runtime and Protocol for this decode-only feature.
 
 The authentication slice below now supplies key admission and witness/certificate
-composition. Observed PocketIC signature replay is recorded below; actual Auth migration remains pending.
+composition. The following sections record PocketIC signature replay. For pinned issuer and
+receiver fixture coverage, see [current Auth callers](auth-crypto.md#current-auth-callers).
 The separate certificate mainnet corpus is not canister-signature proof.
 
 ## Key and authentication implementation

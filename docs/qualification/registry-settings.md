@@ -47,7 +47,14 @@ are accepted. Selected booleans accept only zero or one. Duplicate selected
 singular fields refuse even when empty, false or zero; repeated unknown fields
 are permitted. Selected fields with the wrong wire type refuse.
 
-## Current evidence and remaining gates
+## Qualification
+
+Run `make qualify-registry-settings` for the local projection and public consumer
+checks, and `make check-protocol-graphs` for the selected dependency boundaries.
+The [current Query fixture](query-hard-cut.md#current-query-qualification)
+exercises the pinned application.
+
+## Original projection qualification
 
 `make qualify-registry-settings` passes seven literal-fixture tests, strict Clippy,
 Rustdoc and wasm32 compilation locally on Linux x86-64 with Rust 1.100.0. Tests
@@ -55,8 +62,7 @@ cover presence, order, all selected duplicates, strict booleans/types, varint an
 tag bounds, truncation, unknown framing, exact byte bounds and shared nested field
 bounds. `make check-protocol-graphs` admits only Protocol and Serde's closure for
 this feature; it admits no Types, Runtime, Platform or cryptographic supplier.
-The feature is included in the three-host CI matrix, but the new revision's
-hosted results are not yet established.
+These results describe the original Linux run.
 
 Four independent public consumer tests now run in the existing qualification
 consumer under an opt-in `registry-settings` feature. They check literal
@@ -68,9 +74,9 @@ different omission rules. The public consumer tests, Clippy and Wasm compilation
 pass locally through `make qualify-registry-settings`. The combined consumer
 graph is also checked without widening the existing supplier allowlist.
 
-Four further native-only tests compose published Platform 0.33.7's Registry
+In the original qualification, four native-only tests composed published Platform 0.33.7's Registry
 envelope decoder with this settings decoder. The published `nns-registry-types`
-feature is enabled only through the qualification consumer's native development
+feature was enabled only through the qualification consumer's native development
 dependency; no published Platform edge enters the product or Wasm graph. The
 qualification lock adds its existing thiserror edge without changing versions.
 The fixture retains mutation version/timestamp and borrowed application-error

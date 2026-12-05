@@ -39,7 +39,8 @@ checkout and its installed TypeScript tool.
 The earlier [registry Runtime/Types installed evidence](2026-11-16-runtime-protocol-publication.md)
 continues to cover five installed Auth cases with the identical published pair.
 This pass does not rerun the installed browser application or certify its legacy
-crypto path. That independent migration remains #7. Production dependency edits
+crypto path. Later crypto and installed checks are recorded under
+[current Auth callers](auth-crypto.md#current-auth-callers). Production dependency edits
 and delivery belong to Auth; no sibling checkout was changed.
 
 ## Types 0.21.2 qualification refresh

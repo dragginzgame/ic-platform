@@ -26,8 +26,8 @@ consumer tests, Clippy, Rustdoc and consumer Wasm compilation through existing
 response Make/CI targets. Fixtures cover signed zero, finite/non-finite fee bits,
 full-width versions, independent source flags, all truncated prefixes, wrong
 types, missing fields, malformed booleans, extra results/trailing bytes and
-resource refusals. Public tests check exact status JSON and compare both
-decoders with native-only published Platform 0.33.7.
+resource refusals. Public tests check exact status JSON. The original native run also compared
+both decoders with registry Platform 0.33.7.
 
 [Marketplace prices](marketplace-prices.md), arbitrary naturals and all six
 node-class variants now have a separate opt-in slice. [Available-page responses

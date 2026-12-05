@@ -14,6 +14,6 @@ when its implementation is introduced. Qualification
 packages are unpublished and outside product release groups.
 
 The [group policy](ci/cargo-release-groups.json) lists implemented groups only.
-These notes do not imply a release or registry publication. See
-[release-group setup](docs/development.md#release-group-ownership) for the boundary
-between this layout and future release execution.
+These notes do not imply a release or registry publication. See the
+[release procedure](docs/releases.md#current-release-procedure) for qualification,
+publication and registry verification.

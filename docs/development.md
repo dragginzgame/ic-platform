@@ -138,13 +138,6 @@ drivers pass the caller’s network setting through to Cargo. The wiring test
 exercises unset, true and false settings at the Types/Auth Cargo subprocess
 ([#36](https://github.com/dragginzgame/ic-platform/issues/36)).
 
-The missing-dependency check for [#35](https://github.com/dragginzgame/ic-platform/issues/35)
-used a disposable Cargo home prepared with `cargo fetch --locked`. With the
-locked `crc32fast` 1.5.5 archive and extracted source withheld from that cache,
-`CARGO_NET_OFFLINE=true make qualify-runtime-call` refused the missing download.
-The same target with ordinary Cargo settings retrieved 1.5.5 and passed its
-native and Wasm checks. Both runs used the same workspace lock.
-
 On Linux x86-64 and Apple Silicon, the shared Toko Tooling installer selects
 ICP CLI 1.9.0 from its checksum-pinned catalog. The upgrade wrapper requires
 stable ICP CLI 1.9.0 or newer.
@@ -402,12 +395,12 @@ observations, not timing, instruction or allocator measurements. The static
 projection schema is now validated by a compile-time assertion; incoming type
 table validation remains metered on every decode.
 
-`make profile-engine-response` runs the isolated native heap comparison in the
+`make profile-engine-response` runs the isolated native heap check in the
 release profile, then Clippy for that qualification package. It uses the
 qualification lock's dhat development dependency; prepare new locked sources
 with `cargo fetch --locked --manifest-path qualification/Cargo.toml` when needed.
-The five fixed workloads satisfy zero regression in total/peak requested bytes
-and zero allocation growth for discarded text. See the [heap criteria and
+The five fixed workloads check total and peak requested bytes against retained
+Linux bounds, including allocation invariance for discarded text. See the [heap criteria and
 results](qualification/engine-view-heap.md) for scope, exact inputs and limits.
 Profiler dependencies remain outside the product and portable consumer graphs.
 The same serial heap test also requires complete allocation cleanup on six
@@ -418,22 +411,15 @@ well as zero live blocks/bytes; it does not inject host allocator failure.
 `make qualify-engine-response` also exercises the [literal JSON compatibility
 corpus](qualification/engine-view-serde.md): numeric boundaries, nested presence,
 canonical Principal text, malformed selected fields and duplicate-field refusal.
-The literal tests compile for Wasm; the published comparison executes on native
-only. Wasm compilation is not evidence of Wasm execution.
+The literal tests run natively and compile for Wasm.
 
-`make measure-engine-wasm` builds and executes separate old/new decoder probes
-using Node and reports complete module and code-section bytes with hashes. It
-reports a 1,693-byte code-size increase, with size acceptance **undecided**; see
-the [recipe and evidence](qualification/engine-view-wasm.md). The initial
-agent-selected zero-growth threshold had no established launch-budget basis.
-Contribution analysis is deferred; this measurement is not release admission.
-Its private package requires exactly one of `candidate` or `published`.
-
-`make qualify-engine-wasm` separately builds and executes an admission corpus in
-Node for both decoder selections, then runs Clippy. It checks signed timestamp
-extremes, Principal bytes, every truncated prefix of those frames, trailing data,
-arity and five resource limits. It uses a separate binary so the fixed size
-workload is unchanged. See [executed Wasm evidence](qualification/engine-view-wasm.md#executed-admission-corpus--2026-11-15).
+`make measure-engine-wasm` builds the current Protocol probe and reports its
+module hash, file size and code-section size. `make qualify-engine-wasm` executes
+the candidate’s literal admission corpus in Node and runs Clippy. It checks
+timestamp extremes, Principal bytes, truncation, trailing data, arity and
+resource limits. The historical paired probe measured a 1,693-byte code-section
+increase. Size acceptance remains undecided and contribution analysis is deferred.
+[Wasm measurement and admission evidence](qualification/engine-view-wasm.md)
 
 ## Continuous integration
 
@@ -445,8 +431,7 @@ publication, release, deployment or write-token step is present.
 
 The native matrix runs on Ubuntu 24.04 x86-64 and macOS 15 on Apple Silicon.
 Each host prepares locked sources and runs formatting, snapshot checks,
-native and Wasm qualification, and installed PocketIC checks. The fixed
-Wasm size comparison is informational. [CI workflow](../.github/workflows/ci.yml)
+native and Wasm qualification, and installed PocketIC checks. The Wasm size measurement is informational. [CI workflow](../.github/workflows/ci.yml)
 
 One independent Linux repository job owns the full-history Gitleaks scan and
 Actionlint/ShellCheck validation. It is outside the native matrix and runs even
@@ -474,29 +459,19 @@ Candid, crypto suppliers and heap/oracle tooling, refuse with an introducing
 dependency path. A new supplier requires an explicit policy review, not just
 updating the lockfile.
 
-The three marketplace selections additionally admit num-bigint, num-integer,
-num-traits and build-only autocfg, and require one bigint supplier. This separate
+The marketplace product and Wasm selections require one bigint supplier. The
+native consumer also admits the Candid fixture’s bigint dependency. This separate
 allowlist preserves the bigint-free EngineView and Registry selections.
 
-Development dependencies are deliberately excluded: published Platform remains
-the native test oracle and dhat remains a separate profiler. This is not a
-whole-lock duplicate ban. The shared checker distinguishes versions and source
-qualifiers shown by Cargo; rendered identity counts do not authenticate source
-bytes. Locked builds and the public Principal crossing still supply separate
-evidence. This policy applies to the current Protocol slice, not future Platform
-crypto or Runtime packages.
-
-The initial five selections passed on Linux x86-64 and Wasm in local checks. An
-intentionally restricted allowlist that excluded Types failed at the response
-selection with a Types dependency path, confirming the target propagates policy
-failures. Workflow lint, formatting and the 51-file Toko Tooling snapshot check passed.
-The same checks passed on both macOS architectures in the hosted run linked above.
+The graph check covers normal and build dependencies. Native qualification uses
+Candid schemas to construct independent frames. The heap profiler has its own
+private package. Locked builds and the public Principal crossing separately
+check source and type identity.
 
 `make qualify-registry-settings` runs the selected protobuf projection's tests,
 Clippy, Rustdoc and Wasm compilation, followed by independent public consumer
 and Serde tests, consumer Clippy and consumer Wasm compilation. Its separate product graph selection permits only
-Protocol and Serde's closure. The new selection passed locally; hosted evidence
-above predates this addition. See [Registry qualification](qualification/registry-settings.md)
+Protocol and Serde's closure. See [Registry qualification](qualification/registry-settings.md)
 for exact scope and outstanding consumer gates.
 
 `make qualify-registry-runtime` runs the Registry heap corpus in a separate test
@@ -508,7 +483,7 @@ CI job; local Linux results do not establish hosted/macOS success.
 
 `make qualify-marketplace` tests the opt-in price-row projection and its natural
 and variant readers, checks Clippy/Rustdoc, compares public JSON and wire values
-with the published native oracle, and compiles the consumer for Wasm. The
+with independent native fixtures, and compiles the consumer for Wasm. The
 [marketplace evidence](qualification/marketplace-prices.md) records the new
 supplier closure, logical natural-number charges and remaining gates.
 The same target now covers available-page responses and request encoding,
@@ -551,15 +526,11 @@ Private qualification packages stay outside product release groups.
 
 ### Qualification and publication flow — Platform #26
 
-The execution change for [Platform #26](https://github.com/dragginzgame/ic-platform/issues/26)
-preserves the full obligation catalogs and every existing target's package,
-feature, target and pinned consumer selection. It consolidates dispatch, rather
-than inferring that an unchanged product has no reverse-consumer obligations.
-No private package or product version is introduced for this maintenance.
+The release collector runs the full qualification catalog for the selected source.
 
 | Phase / entrypoint | Owner and guarantee | Inputs and trigger |
 | --- | --- | --- |
-| Development: the focused `make qualify-…` targets below | Platform's selected product/consumer contracts; leaf commands explicitly select packages, features and native/Wasm targets | Changed source, manifests/locks, fixture source and tool pins; run affected contracts during development |
+| Development: the focused `make qualify-…` targets | Platform's selected product/consumer contracts; leaf commands explicitly select packages, features and native/Wasm targets | Changed source, manifests/locks, fixture source and tool pins; run affected contracts during development |
 | Tooling wiring: `make check-release-evidence` | Local audit, collector, publication-admission and Make/CI integration refusals | Collector/admission scripts, audit policy, catalogs, Makefile, group policy and workflow wiring; affected tooling changes and repository CI; excluded from routine release qualification |
 | Repository CI: `.github/workflows/ci.yml` | Supported Linux/macOS coverage and product/fixture guarantees | Each workflow's committed source and host/tool selections; CI remains asynchronous and is not a blocking local publication matrix |
 | Release: `make qualify-release` | Source-bound qualification selection, fresh isolated RustSec audits of both locks | Clean exact commit, both catalogs, compiler/host, root and qualification locks and every fixture's pinned inputs; once per final source |
@@ -614,43 +585,8 @@ archive against its admitted bytes and tagged VCS source. A failed dispatch
 marker without completion is uncertain: preserve the lock/evidence, inspect the
 registry and reconcile before selecting any fresh attempt.
 
-### Platform #26 local qualification evidence
-
-On 17 November 2026 the before/after product catalogs both passed on Linux
-with the Platform 0.34.15 candidate and disposable consumer checkouts. The
-final graph used shared targets and the replacement Types refusal entrypoint.
-
-| Qualification phase | Observed elapsed seconds |
-| --- | ---: |
-| Before: Types | 22.64 |
-| Before: repository | 8.25 |
-| Before: Protocol | 74.75 |
-| Before: Runtime | 50.74 |
-| Before: Platform | 86.85 |
-| Before: total grouped qualification | 243.24 |
-| After: complete single Make graph | 197.68 |
-
-These are sequential warm-cache observations, not a controlled cold-cache
-benchmark or an end-to-end publication speed claim. Later cache warming,
-changed refusal-fixture coverage and system variation prevent attributing the
-whole difference to dispatch consolidation. Fresh audit preparation, tagging,
-archive admission, upload and registry readback were outside this comparison.
-No live upload was needed. The real after-log confirms one Blob supplier run,
-one native unit run and one flow/refusal invocation. Timings and full logs:
-`target/platform26-comparison/timings.json` and its sibling log files.
-
-All 54 focused flow/audit/wiring tests pass, including the two final shared
-execution-guard cases added after the full graph's 52-case fixture invocation.
-At that historical qualification, the `make check-types-publication` alias passed
-all 54 as well; the unused alias was subsequently retired under #31.
-Tests execute real Make and consumer admission processes in disposable roots;
-registry, package and provenance effects are simulated. They establish dispatch,
-refusal and fresh-run recovery behavior, not live upload or macOS proof.
-Evidence: `target/platform26-flow-final4.log`,
-`target/platform26-types-entrypoint.log`, and `target/platform26-format.log`.
-The comparison ran against a dirty development snapshot and deliberately issued
-no release receipt. Final clean-source qualification and archive admission remain
-required before deployment. Historical release receipts were not modified.
+The [17 November 2026 comparison and log paths](https://github.com/dragginzgame/ic-platform/blob/5f5e3930a0b53c62d43016bdf1d5ec8deb30186f/docs/development.md#platform-26-local-qualification-evidence)
+record the original Linux timing experiment for issue #26.
 
 ## Platform certificate boundary
 
@@ -704,7 +640,8 @@ signature composition: message/seed witness, certified-data binding, certificate
 authority, separate time policies and the signature-specific subnet-type rule.
 It includes synthetic direct/delegated refusal tests, compile-fail evidence,
 native/Wasm Clippy, Rustdoc and normal/build dependency checks. Observed canister
-signature execution is covered separately below; Auth integration remains pending.
+signature execution is covered below. The [Auth fixture](qualification/auth-crypto.md#current-auth-callers)
+qualifies the selected consumer separately.
 
 `make qualify-canister-signature-observed` uses the admitted PocketIC server to
 capture direct/delegated signature envelopes and authenticate them through the

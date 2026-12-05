@@ -24,6 +24,19 @@ The Platform hard cut removed the Agent and derivation dependencies from the
 current graph. The remaining older selection belongs to legacy `ic-crates`.
 [Platform #27](https://github.com/dragginzgame/ic-platform/issues/27)
 
+## Historical publication receipts
+
+Use the dated records for archive checksums, source commits and recovery paths
+for a specific delivery. To qualify today’s source, follow the
+[release procedure](../releases.md#current-release-procedure).
+
+- [Types 0.21.1](types-0.21.1-publication.md)
+- [Runtime 0.23.9, Protocol 0.2.2 and Platform 0.34.3](2026-11-16-publication.md)
+- [Runtime 0.23.11 and Protocol 0.2.3](2026-11-16-runtime-protocol-publication.md)
+- [Runtime 0.23.12 and Platform 0.34.4](2026-11-16-timer-crypto-publication.md)
+- [Types 0.21.2, Runtime 0.23.13, Protocol 0.2.5 and Platform 0.34.6](2026-11-16-supplier-publication.md)
+- [Runtime 0.23.14, Protocol 0.2.6 and Platform 0.34.7](2026-11-16-signed-supplier-publication.md)
+
 ## Historical comparisons
 
 The source-review baseline is legacy commit

@@ -1130,7 +1130,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-macros"
-version = "0.23.31"
+version = "0.23.32"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1150,7 +1150,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime"
-version = "0.23.31"
+version = "0.23.32"
 dependencies = [
  "ic-platform-macros",
  "ic-platform-protocol",
@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "ic-platform-runtime-guard"
-version = "0.23.31"
+version = "0.23.32"
 
 [[package]]
 name = "ic-platform-types"
@@ -2840,9 +2840,9 @@ dependencies = [
 
 [[package]]
 name = "toko-tooling"
-version = "0.47.7"
+version = "0.48.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c5c3b933f0dfd2991fccb69e2b792f8b5327cc36043deab48564eba64d0b8fb"
+checksum = "1f9eff8cc1f373928af6a3e6b94eac8387e70d1ed64ee9aa208548e5fd78604a"
 
 [[package]]
 name = "tower"

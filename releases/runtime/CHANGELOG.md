@@ -4,7 +4,14 @@ Release group: `runtime`. Covered packages: `ic-platform-runtime` and, from
 0.23.3, `ic-platform-runtime-guard` and `ic-platform-macros`.
 Return to the [group index](../../CHANGELOG.md).
 
-## [0.23.32] - Unreleased
+## [0.23.32] - 2026-12-05
+
+### 📚 Documentation
+
+- Document the message inspection hook and its handler signature in the macros crate README.
+- Document the local Runtime and Storage qualification commands and identify
+  the exact versions covered by the historical registry receipts.
+  [Platform #58 — Separate historical publication proof from current Runtime qualification guidance](https://github.com/dragginzgame/ic-platform/issues/58)
 
 ### 🎯 Qualification
 

@@ -62,12 +62,11 @@ arity, trailing data and byte/header/type/work/allocation/vector refusals.
 Primitive natural checks establish exact/one-below logical allocation and work
 charges, non-minimal zero admission and truncated/signed-type refusal.
 
-Native-only published-oracle tests compare all six classes with 256-digit prices,
-canonical provider identity, preserved text and exact Serde values. JSON tests
-compare integers, strings and limbs with published Nat, including invalid values.
+The original Linux tests compared all six classes with 256-digit prices,
+canonical provider identity, preserved text and exact Serde values. Those tests also compared JSON integers, strings and limbs with published Nat, including invalid values.
 The separate [Wasm corpus](marketplace-wasm.md) now executes marketplace values
 and refusals, including 32-bit count overflow. Tagged-byte Serde fixtures, physical heap comparisons,
-actual Query adoption and hosted results for the new source remain pending.
+and hosted results were outside that run. See the
+[current Query qualification](query-hard-cut.md#current-query-qualification) for caller coverage.
 Availability responses and its nine application errors now have a separate
-implementation slice, including bounded page requests. Publication remains disabled at
-initial version 0.1.0.
+implementation slice, including bounded page requests.

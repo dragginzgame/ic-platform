@@ -28,16 +28,15 @@ four-work-unit skip allowance and refusal at three. These fixtures come from the
 selected issue declaration, not copied old source/tests or production encoding.
 
 Public tests exercise lowercase Serde tags, all errors and classes, maximum
-version, unready/empty distinction and malformed JSON refusal. Native tests
-compare against Platform 0.33.7's encoded and decoded values. They run under
+version, unready/empty distinction and malformed JSON refusal. The original native comparison used Platform 0.33.7. Run the maintained tests under
 `make qualify-marketplace`, together with the existing price tests, strict Clippy,
 Rustdoc and consumer Wasm compilation. The separate [Wasm corpus](marketplace-wasm.md)
 now also executes page admission and request encoding. Local Linux results do
 not establish hosted/macOS acceptance for this new projection.
 
-Measured response allocation behavior and actual Query caller adoption remain
-pending. Existing published Query retains
-its supplying codec; no sibling changes or mainnet requests were made.
+Response allocation measurement is separate from request allocation below.
+For the pinned Query caller and registry corpus, see the
+[Query qualification record](query-hard-cut.md#current-query-qualification).
 
 ## Page request encoding
 
@@ -57,8 +56,8 @@ buffer. No new arithmetic implementation or dependency is introduced.
 
 Three independent literal test groups cover all eight optional-presence patterns,
 exact/one-below byte limits, 127/128, u64::MAX, 2^64, 2^140, full-length Principals,
-NUL/Unicode/whitespace and a multi-byte text length. A public consumer comparison
-covers 45 combinations, including 256-digit natural limits, and matches the
+NUL/Unicode/whitespace and a multi-byte text length. The historical public consumer comparison
+covered 45 combinations, including 256-digit natural limits, and matched the
 published Platform 0.33.7 encoder byte for byte and Serde value for value.
 Clippy, Rustdoc and consumer Wasm compilation pass through `qualify-marketplace`.
 

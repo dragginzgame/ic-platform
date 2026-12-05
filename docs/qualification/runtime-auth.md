@@ -1,8 +1,10 @@
-# Auth execution capabilities — Runtime 0.23.10 candidate
+# Auth execution capabilities
 
-The next Runtime candidate restores the retained execution capabilities requested
-by Auth. This is additive to 0.23.9; macros and singleton guard advance together.
-No application checkout was modified and no production migration is claimed.
+Run `make install-runtime-server`, then `make qualify-auth-runtime` to exercise
+the pinned Auth issuer and receiver fixtures in PocketIC with this checkout’s
+Runtime, Types and Platform. The runner records the selected source and lock
+digests alongside the five installed case results.
+[Auth callers and checks](auth-crypto.md#current-auth-callers)
 
 ## Contract
 
@@ -53,19 +55,8 @@ Types 0.21.1 source. Legacy Platform 0.33.7 remains a crypto supplier/oracle wit
 its own internal Types 0.20.4; explicit byte comparisons/construction bridge that
 legacy verification boundary. It contributes no second Runtime executor.
 
-## Current qualification
+## Historical registry evidence
 
-The current `make qualify-auth-runtime` exercises
-[unchanged Auth callers](auth-crypto.md#current-auth-callers) with the local
-candidate. The original run described above retained the older crypto supplier.
-
-This proves Auth's Runtime execution requirements with its retained crypto
-supplier. It does not prove replacement of that supplier, full Platform migration,
-production adoption, macOS execution, composite/async queries or broader executor
-contracts. Existing failed-cleanup and experimental transport limits remain.
-
-
-Runtime 0.23.11 now carries this capability on crates.io. Its actual pinned Auth
-fixture passes all five installed tests using the published Runtime/Types cohort;
-see the [registry proof](2026-11-16-runtime-protocol-publication.md). This fulfills
-the packaged-cohort check while retaining the crypto and production-migration limits.
+The [16 November 2026 registry run](2026-11-16-runtime-protocol-publication.md)
+passed five installed cases with Runtime 0.23.11 and Types 0.21.1. That Auth
+fixture retained its legacy crypto supplier.

@@ -1,7 +1,8 @@
-# Auth primitive migration — Platform 0.34.4
+# Auth crypto qualification
 
-This published compatible addition supplies the missing `ed25519` and
-`ecdsa` primitives for [Auth crypto migration #7](https://github.com/dragginzgame/ic-platform/issues/7).
+For the supported commands and selected source, see [current Auth callers](#current-auth-callers).
+
+Platform 0.34.4 supplied the `ed25519` and `ecdsa` primitives for [Auth crypto migration #7](https://github.com/dragginzgame/ic-platform/issues/7).
 The initial 0.34.4 slice alone did not complete certified-issuer construction or
 installed migration. The later 0.34.5 registry-cohort evidence at the end of this
 record supplies both fixture gates; downstream production adoption is separate.

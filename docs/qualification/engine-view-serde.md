@@ -3,15 +3,14 @@
 The public projection derives Serde independently of Candid decoding. Its
 qualification owner is `qualification/engine-view-consumer/src/tests/serde.rs`.
 Run `make qualify-engine-response` for native execution, Clippy and Wasm test
-compilation. All checks are offline and locked after dependency preparation.
+compilation. The checks use locked dependencies.
 
 ## Contract and fixtures
 
 Literal JSON supplies the expected representation; the projection's Candid
 schema and encoder do not construct the inputs. Each input has an explicit
-accept/reject expectation. Native tests also deserialize it through published
-Platform 0.33.7, require equal admission and compare successful serialized values.
-The portable tests retain their independent expectations without that oracle.
+accept/reject expectation. The native tests check the local projection against those literals. The
+historical run below also compared results with registry Platform 0.33.7.
 
 - Twelve nested combinations cover signed timestamps at i64 minimum, -1, zero
   and maximum, and unsigned state sizes at zero, one and u64 maximum. Serialized
