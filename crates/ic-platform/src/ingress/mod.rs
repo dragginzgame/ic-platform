@@ -6,6 +6,7 @@
 #[cfg(test)]
 mod tests;
 mod wire;
+pub use crate::ingress_content::{Content, Error, SenderInfo};
 
 use ic_platform_types::Principal;
 use serde::{Deserialize, Serialize};
@@ -84,20 +85,6 @@ pub(crate) fn encode<T: Serialize>(value: &T, maximum: usize) -> Result<Vec<u8>,
     Ok(bytes)
 }
 
-/// Admission failure without a partially decoded packet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
-#[error("ingress packet refusal: {self:?}")]
-pub enum Error {
-    /// Complete input exceeds the caller's ceiling.
-    ByteLimit,
-    /// Malformed, duplicate, unknown, wrong-type, truncated or trailing data.
-    Packet,
-    /// Content has a different request kind than the requested operation.
-    Kind,
-    /// Upstream request-ID serialization refused the content.
-    RequestId,
-}
-
 /// Decoded data alongside the exact input, without normalization or re-encoding.
 #[derive(Debug)]
 pub struct Packet<'a, T> {
@@ -107,59 +94,6 @@ pub struct Packet<'a, T> {
     pub value: T,
 }
 
-/// Supported original ingress content; queries are deliberately outside this API.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(tag = "request_type", rename_all = "snake_case", deny_unknown_fields)]
-pub enum Content {
-    /// Replicated call content. Method authorization and replay policy are external.
-    Call {
-        /// Exact optional nonce, distinguishing absent from empty.
-        #[serde(
-            default,
-            skip_serializing_if = "Option::is_none",
-            serialize_with = "serde_bytes::serialize",
-            deserialize_with = "wire::optional_bytes"
-        )]
-        nonce: Option<Vec<u8>>,
-        /// Caller-supplied expiry in nanoseconds; no freshness claim.
-        ingress_expiry: u64,
-        /// Canonical sender identity.
-        #[serde(deserialize_with = "wire::principal")]
-        sender: Principal,
-        /// Canonical destination identity.
-        #[serde(deserialize_with = "wire::principal")]
-        canister_id: Principal,
-        /// Exact method text.
-        method_name: String,
-        /// Exact argument bytes.
-        #[serde(
-            serialize_with = "serde_bytes::serialize",
-            deserialize_with = "wire::bytes"
-        )]
-        arg: Vec<u8>,
-        /// Presence remains visible for caller-owned refusal or verification.
-        #[serde(
-            default,
-            skip_serializing_if = "Option::is_none",
-            deserialize_with = "wire::optional_map"
-        )]
-        sender_info: Option<SenderInfo>,
-    },
-    /// Original status lookup content. Path authorization remains external.
-    ReadState {
-        /// Caller-supplied expiry in nanoseconds.
-        ingress_expiry: u64,
-        /// Canonical sender identity.
-        #[serde(deserialize_with = "wire::principal")]
-        sender: Principal,
-        /// Exact nested path labels; only CBOR byte strings are admitted.
-        #[serde(
-            serialize_with = "wire::serialize_paths",
-            deserialize_with = "wire::paths"
-        )]
-        paths: Vec<Vec<Vec<u8>>>,
-    },
-}
 impl Content {
     /// Derive representation-independent identity using the original upstream
     /// implementation. No hash implementation or signing policy is supplied here.
@@ -181,30 +115,6 @@ impl Content {
             .map(|id| id.signable())
             .map_err(|_| Error::RequestId)
     }
-}
-
-/// Canister-certified sender information, still wholly unverified.
-#[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SenderInfo {
-    /// Exact supplied information.
-    #[serde(
-        serialize_with = "serde_bytes::serialize",
-        deserialize_with = "wire::bytes"
-    )]
-    pub info: Vec<u8>,
-    /// Exact signer bytes; caller owns their interpretation.
-    #[serde(
-        serialize_with = "serde_bytes::serialize",
-        deserialize_with = "wire::bytes"
-    )]
-    pub signer: Vec<u8>,
-    /// Original signature bytes.
-    #[serde(
-        serialize_with = "serde_bytes::serialize",
-        deserialize_with = "wire::bytes"
-    )]
-    pub sig: Vec<u8>,
 }
 
 /// Unverified delegation permissions.
@@ -325,12 +235,7 @@ fn decode<'a, T: serde::de::DeserializeOwned>(
     bytes: &'a [u8],
     maximum: usize,
 ) -> Result<Packet<'a, T>, Error> {
-    if bytes.len() > maximum {
-        return Err(Error::ByteLimit);
-    }
-    let mut decoder = serde_cbor::Deserializer::from_slice(bytes);
-    let value = wire::map(&mut decoder).map_err(|_| Error::Packet)?;
-    decoder.end().map_err(|_| Error::Packet)?;
+    let value = crate::ingress_content::decode(bytes, maximum)?;
     Ok(Packet {
         original: bytes,
         value,

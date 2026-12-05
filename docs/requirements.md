@@ -142,6 +142,14 @@ selection is in legacy `ic-crates`. [Platform #27](https://github.com/dragginzga
 [RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0387.html)
 Actual Canic installed/native consumer qualification remains required.
 
+## Browser-carried Directory replies
+
+Toko's User Hub checks a browser-carried replicated Directory reply against the
+authenticated account sender, configured Directory, exact method and arguments.
+Platform owns the request ID, certificate authority, freshness limits and terminal
+reply proof. Toko owns response decoding, destination-Hub selection, replay and
+registration policy. [Platform #61 and installed evidence](qualification/ingress-packets.md#offline-replicated-call-replies)
+
 ## Canister-signature consumer
 
 For Auth's broader migration, [Platform #7](https://github.com/dragginzgame/ic-platform/issues/7)

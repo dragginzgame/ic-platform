@@ -779,13 +779,14 @@ dependencies = [
 
 [[package]]
 name = "ic-platform"
-version = "0.35.3"
+version = "0.35.4"
 dependencies = [
  "crypto-bigint",
  "curve25519-dalek",
  "ed25519-dalek",
  "ic-certification",
  "ic-platform-types",
+ "ic-representation-independent-hash",
  "ic-transport-types",
  "ic-verify-bls-signature",
  "ic_bls12_381",
@@ -852,6 +853,16 @@ dependencies = [
  "sha2 0.11.3",
  "thiserror 2.0.21",
  "toko-tooling",
+]
+
+[[package]]
+name = "ic-representation-independent-hash"
+version = "4.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9a1247872c2a3945e4b836bd582bc84ad8908b625cc729f3ff1fe8491167a07"
+dependencies = [
+ "leb128",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -1880,9 +1891,9 @@ dependencies = [
 
 [[package]]
 name = "sync_wrapper"
-version = "1.0.2"
+version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263"
+checksum = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"
 dependencies = [
  "futures-core",
 ]

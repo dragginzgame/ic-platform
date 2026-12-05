@@ -6,10 +6,6 @@ edition.workspace = true
 rust-version.workspace = true
 license-file.workspace = true
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-candidate-runtime.workspace = true
-candidate-types = { workspace = true, optional = true }
-
 [package.metadata.cargo-machete]
 ignored = ["toko-tooling"]
 
@@ -24,7 +20,18 @@ default = ["generated"]
 generated = ["candidate-runtime/entrypoint-macros"]
 icp-ledger = ["generated", "candidate-runtime/icp-ledger", "dep:candidate-types"]
 raw = ["candidate-runtime/system-raw"]
+replicated-call-reply = [
+    "candidate-runtime/call-ic0",
+    "candidate-runtime/system-raw",
+    "dep:candidate-platform",
+    "dep:candidate-types",
+]
 principal-text = ["generated", "dep:candidate-types"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+candidate-platform = { workspace = true, optional = true, features = ["replicated-call-reply"] }
+candidate-runtime.workspace = true
+candidate-types = { workspace = true, optional = true }
 
 [dev-dependencies]
 toko-tooling.workspace = true

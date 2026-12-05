@@ -3,7 +3,13 @@
 Release group: `platform`. Covered package: `ic-platform`.
 Return to the [group index](../../CHANGELOG.md).
 
-## [0.35.4] - Unreleased
+## [0.35.4] - 2026-12-05
+
+### ➕ Added
+
+- Verify browser-carried replicated-call replies offline on Wasm and native,
+  including calls signed by a delegated session key and replies from a delegated subnet.
+  [Platform #61 — Expose bounded offline verification of a browser-carried replicated-call reply on Wasm](https://github.com/dragginzgame/ic-platform/issues/61)
 
 ### 🛠️ Tooling
 

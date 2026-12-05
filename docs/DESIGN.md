@@ -282,8 +282,9 @@ Where an adapter combines them, pass explicit trust inputs and document which
 verifier establishes each claim.
 
 The native read and ingress modules and their dependencies are target-gated
-out of Wasm builds. The original design proposed rejecting native-only feature
-selection at compile time. Current Wasm checks use the shipped target gates.
+out of Wasm builds. The opt-in replicated-call reply verifier shares strict CBOR
+content admission and authenticated request-status interpretation with native.
+Its portable request-ID supplier has no Candid or HTTP dependency.
 [Platform manifest](../crates/ic-platform/Cargo.toml) · [Module gates](../crates/ic-platform/src/lib.rs)
 
 The browser package belongs to the legacy baseline. If browser integration is

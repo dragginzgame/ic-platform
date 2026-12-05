@@ -54,6 +54,8 @@ native-signed = [
     "dep:base64",
     "dep:ed25519-dalek",
     "dep:ic-host-process",
+    "dep:ic-transport-types",
+    "dep:reqwest",
     "dep:semver",
     "dep:serde_json",
     "dep:tempfile",
@@ -80,7 +82,9 @@ ed25519-dalek = { workspace = true, optional = true }
 ic-host-process = { workspace = true, optional = true }
 ic-platform-protocol = { workspace = true, optional = true, features = ["management"] }
 ic-testkit.workspace = true
+ic-transport-types = { workspace = true, optional = true }
 k256 = { workspace = true, optional = true }
+reqwest = { workspace = true, optional = true }
 semver = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 tempfile = { workspace = true, optional = true }

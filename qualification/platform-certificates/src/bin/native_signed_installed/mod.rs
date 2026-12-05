@@ -1,5 +1,7 @@
 //! Installed direct and delegated signed-ingress checks.
 
+mod replicated_reply;
+
 use candidate_platform::{
     certificate::{PreparedRootKey, TimePolicy, TimeWindow, VerificationLimits},
     native::{
@@ -37,7 +39,8 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let topology = pic.topology().await;
     let root_subnet = topology.get_nns().ok_or("missing NNS")?;
     let root = PreparedRootKey::from_der(&pic.root_key().await.ok_or("missing root")?)?;
-    let pem = ed25519_dalek::SigningKey::from_bytes(&[9; 32]).to_pkcs8_pem(Default::default())?;
+    let account_key = ed25519_dalek::SigningKey::from_bytes(&[9; 32]);
+    let pem = account_key.to_pkcs8_pem(Default::default())?;
     let identity = Ed25519Identity::from_pem(&pem, 4096)?;
     #[cfg(feature = "native-signed-secp256k1")]
     let secp = {
@@ -70,13 +73,17 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
             canister_ranges: 256,
         },
     })?;
+    let targets_root = targets[0];
+    let verifier = std::fs::read(
+        "target/replicated-call-reply/wasm32-unknown-unknown/release/runtime_exports.wasm",
+    )?;
     for target in targets {
         let update = identity.prepare_update(
             UpdateArgs {
                 recipient: target,
                 effective: target,
                 method: "echo",
-                arg: b"exact original reply",
+                arg: b"DIDL\0\0",
                 expiry: now() + 60_000_000_000,
                 nonce: None,
             },
@@ -86,7 +93,12 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
         let id = *update.request_id();
         // Discard the synchronous delivery result, as a process losing its response
         // would. Recovery gets only durable original bytes, never a replacement call.
-        let _ = client.dispatch(&update, policy()).await?;
+        let delegated = target != targets_root;
+        if delegated {
+            replicated_reply::dispatch_with_session(&url, &account_key, &update).await?;
+        } else {
+            let _ = client.dispatch(&update, policy()).await?;
+        }
         let recovered = PreparedUpdate::from_bytes(&bytes, target, 4096)?;
         let observed = tokio::time::timeout(Duration::from_secs(20), async {
             loop {
@@ -106,8 +118,33 @@ pub(super) async fn run() -> Result<(), Box<dyn std::error::Error>> {
         .await??;
         assert_eq!(
             observed.status(),
-            &RequestStatus::Replied(b"exact original reply".to_vec())
+            &RequestStatus::Replied(b"DIDL\0\0".to_vec())
         );
+        let receiver_subnet = if delegated {
+            root_subnet
+        } else {
+            topology.get_app_subnets()[0]
+        };
+        let hub = pic
+            .create_canister_on_subnet(Some(sender), None, receiver_subnet)
+            .await;
+        pic.add_cycles(hub, 1_u128 << 80).await;
+        pic.install_canister(
+            hub,
+            verifier.clone(),
+            [client.root().as_der().as_slice(), target.as_slice()].concat(),
+            Some(sender),
+        )
+        .await;
+        replicated_reply::check(
+            &pic,
+            hub,
+            sender,
+            &bytes,
+            observed.certificate_bytes(),
+            delegated,
+        )
+        .await?;
         assert_eq!(observed.request_id(), &id);
         assert_eq!(recovered.envelope_bytes(), bytes);
         assert_eq!(

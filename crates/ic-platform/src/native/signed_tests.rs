@@ -79,6 +79,10 @@ fn proof(key: &PrivateKey, id: &[u8; 32], status: &[u8], reply: &[u8]) -> Vec<u8
         ),
         labeled(b"time".to_vec(), leaf(vec![100])),
     );
+    signed_tree(key, tree)
+}
+
+fn signed_tree(key: &PrivateKey, tree: ic_certification::HashTree) -> Vec<u8> {
     let sig = key.sign(&[b"\x0dic-state-root".as_slice(), &tree.digest()].concat());
     encode_certificate(
         &Certificate {
@@ -228,6 +232,188 @@ fn certified_original_status_is_bound_and_historical_policy_is_explicit() {
     );
 }
 
+#[cfg(feature = "replicated-call-reply")]
+#[test]
+fn offline_reply_requires_the_expected_call_and_a_revealed_replied_path() {
+    use crate::certificate::construction::{empty, pruned};
+    use crate::replicated_call::{ExpectedCall, ReplyError, ReplyLimits, verify_reply};
+
+    let (client, key, time) = fixture();
+    let expected = ExpectedCall {
+        sender: identity().principal(),
+        canister: Principal::from_slice(&[1]),
+        method: "lookup",
+        arg: b"DIDL\0\0",
+    };
+    let call = Content::Call {
+        sender: expected.sender,
+        canister_id: expected.canister,
+        method_name: expected.method.into(),
+        arg: expected.arg.to_vec(),
+        ingress_expiry: 10,
+        nonce: Some(vec![1]),
+        sender_info: None,
+    };
+    let content = serde_cbor::to_vec(&call).unwrap();
+    let id = call.request_id().unwrap();
+    let good = proof(&key, &id, b"replied", b"value");
+    let limits = ReplyLimits {
+        content_bytes: content.len(),
+        certificate_bytes: 4096,
+        verification: client.config.verification,
+    };
+    let verify = |certificate: &[u8], expected, root: &PreparedRootKey, time, limits| {
+        verify_reply(&content, certificate, expected, root, time, limits)
+    };
+    assert_eq!(
+        verify(
+            &good,
+            expected,
+            client.root(),
+            time,
+            ReplyLimits {
+                certificate_bytes: good.len(),
+                ..limits
+            }
+        )
+        .unwrap(),
+        b"value"
+    );
+    for different in [
+        ExpectedCall {
+            sender: Principal::from_slice(&[3]),
+            ..expected
+        },
+        ExpectedCall {
+            canister: Principal::from_slice(&[4]),
+            ..expected
+        },
+        ExpectedCall {
+            method: "Lookup",
+            ..expected
+        },
+        ExpectedCall {
+            arg: b"",
+            ..expected
+        },
+    ] {
+        assert!(matches!(
+            verify(&good, different, client.root(), time, limits),
+            Err(ReplyError::Binding)
+        ));
+    }
+    let mut changed = call;
+    if let Content::Call { ref mut nonce, .. } = changed {
+        *nonce = Some(vec![2]);
+    }
+    assert!(matches!(
+        verify_reply(
+            &serde_cbor::to_vec(&changed).unwrap(),
+            &good,
+            expected,
+            client.root(),
+            time,
+            limits
+        ),
+        Err(ReplyError::NoReply)
+    ));
+    if let Content::Call {
+        ref mut sender_info,
+        ..
+    } = changed
+    {
+        *sender_info = Some(ingress::SenderInfo {
+            info: vec![],
+            signer: vec![],
+            sig: vec![],
+        });
+    }
+    assert!(matches!(
+        verify_reply(
+            &serde_cbor::to_vec(&changed).unwrap(),
+            &good,
+            expected,
+            client.root(),
+            time,
+            ReplyLimits {
+                content_bytes: 4096,
+                ..limits
+            }
+        ),
+        Err(ReplyError::Binding)
+    ));
+    for small in [
+        ReplyLimits {
+            content_bytes: content.len() - 1,
+            ..limits
+        },
+        ReplyLimits {
+            certificate_bytes: good.len() - 1,
+            ..limits
+        },
+    ] {
+        assert!(matches!(
+            verify(&good, expected, client.root(), time, small),
+            Err(ReplyError::InputLimit)
+        ));
+    }
+    let stale = TimePolicy {
+        certificate: TimeWindow {
+            reference_ns: 101,
+            ..time.certificate
+        },
+        ..time
+    };
+    let mut raw = [0; 32];
+    raw[31] = 2;
+    let other = PrivateKey::deserialize(&raw).unwrap();
+    let other_root = PreparedRootKey::from_raw(&other.public_key().serialize()).unwrap();
+    for (root, policy) in [(client.root(), stale), (&other_root, time)] {
+        assert!(matches!(
+            verify(&good, expected, root, policy, limits),
+            Err(ReplyError::Verification(_))
+        ));
+    }
+    let check_no_reply = |certificate: &[u8]| {
+        assert!(matches!(
+            verify(certificate, expected, client.root(), time, limits),
+            Err(ReplyError::NoReply)
+        ))
+    };
+    check_no_reply(&proof(&key, &[7; 32], b"replied", b"other"));
+    for name in [
+        b"received".as_slice(),
+        b"processing",
+        b"done",
+        b"unrecognized",
+    ] {
+        check_no_reply(&proof(&key, &id, name, b"value"));
+    }
+    let status = |s: &[u8]| labeled(b"status".to_vec(), leaf(s.to_vec()));
+    let reply_path = |data| labeled(b"reply".to_vec(), data);
+    let rejected = fork(
+        labeled(b"reject_code".to_vec(), leaf(vec![5])),
+        fork(
+            labeled(b"reject_message".to_vec(), leaf(b"refused".to_vec())),
+            status(b"rejected"),
+        ),
+    );
+    for subtree in [
+        empty(),
+        pruned([9; 32]),
+        status(b"replied"),
+        fork(reply_path(pruned([8; 32])), status(b"replied")),
+        reply_path(leaf(b"value".to_vec())),
+        rejected,
+    ] {
+        let tree = fork(
+            labeled(b"request_status".to_vec(), labeled(id.to_vec(), subtree)),
+            labeled(b"time".to_vec(), leaf(vec![100])),
+        );
+        check_no_reply(&signed_tree(&key, tree));
+    }
+}
+
 #[test]
 fn delegated_original_request_requires_effective_target_and_both_time_windows() {
     use crate::certificate::construction::Delegation;
@@ -286,6 +472,44 @@ fn delegated_original_request_requires_effective_target_and_both_time_windows() 
             .status(),
         &RequestStatus::Replied(b"delegated reply".to_vec())
     );
+    #[cfg(feature = "replicated-call-reply")]
+    {
+        use crate::replicated_call::{ExpectedCall, ReplyError, ReplyLimits, verify_reply};
+        // The user-supplied content matches receiver policy, but the signing
+        // subnet's certified range admits only [1]. Refuse before status lookup.
+        let canister = Principal::from_slice(&[3]);
+        let sender = original.sender();
+        let content = serde_cbor::to_vec(&Content::Call {
+            sender,
+            canister_id: canister,
+            method_name: "lookup".into(),
+            arg: vec![],
+            ingress_expiry: 1,
+            nonce: None,
+            sender_info: None,
+        })
+        .unwrap();
+        assert!(matches!(
+            verify_reply(
+                &content,
+                &bytes,
+                ExpectedCall {
+                    sender,
+                    canister,
+                    method: "lookup",
+                    arg: &[]
+                },
+                client.root(),
+                time,
+                ReplyLimits {
+                    content_bytes: content.len(),
+                    certificate_bytes: bytes.len(),
+                    verification: client.config.verification
+                }
+            ),
+            Err(ReplyError::Verification(VerifyError::NotAuthorized))
+        ));
+    }
     let wrong =
         PreparedUpdate::from_bytes(original.envelope_bytes(), Principal::from_slice(&[3]), 4096)
             .unwrap();

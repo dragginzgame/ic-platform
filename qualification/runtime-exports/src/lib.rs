@@ -2,7 +2,12 @@
 
 #[cfg(all(
     target_arch = "wasm32",
-    not(any(feature = "icp-ledger", feature = "principal-text", feature = "raw"))
+    not(any(
+        feature = "replicated-call-reply",
+        feature = "icp-ledger",
+        feature = "principal-text",
+        feature = "raw"
+    ))
 ))]
 mod exports;
 #[cfg(all(target_arch = "wasm32", feature = "icp-ledger"))]
@@ -11,3 +16,5 @@ mod icp_ledger;
 mod principal_text;
 #[cfg(all(target_arch = "wasm32", feature = "raw"))]
 mod raw;
+#[cfg(all(target_arch = "wasm32", feature = "replicated-call-reply"))]
+mod replicated_call;

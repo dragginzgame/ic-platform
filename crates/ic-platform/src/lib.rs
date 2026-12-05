@@ -18,5 +18,17 @@ pub mod fixture_signing {
 }
 #[cfg(all(feature = "ingress-packets", not(target_family = "wasm")))]
 pub mod ingress;
+#[cfg(any(
+    feature = "replicated-call-reply",
+    all(feature = "ingress-packets", not(target_family = "wasm"))
+))]
+mod ingress_content;
 #[cfg(all(feature = "native-read", not(target_family = "wasm")))]
 pub mod native;
+#[cfg(feature = "replicated-call-reply")]
+pub mod replicated_call;
+#[cfg(any(
+    feature = "replicated-call-reply",
+    all(feature = "native-signed", not(target_family = "wasm"))
+))]
+mod request_status;

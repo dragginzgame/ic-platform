@@ -21,6 +21,13 @@ verified node signatures and authenticated selected-subnet observations. Callers
 provide endpoint, root, root-subnet binding, time windows, resource limits and
 whole-operation deadlines. There is no implicit root discovery or retry policy.
 
+`replicated-call-reply` provides `replicated_call::verify_reply` on native and
+Wasm. Supply the browser's original CBOR call content and IC certificate, plus
+the receiver's trusted root, expected sender, application canister, method,
+arguments, certificate time windows and resource limits. Success returns the
+exact certified reply bytes. Browser session-key delegation stays in the
+original ingress envelope. [Verifier contract and measurements](../../docs/qualification/ingress-packets.md#offline-replicated-call-replies)
+
 `native-signed` adds explicit Ed25519 PEM signing, exact offline update custody,
 single-attempt dispatch and authenticated original-request observation, including
 expired-original recovery. Signed queries reuse the native read verifier. There

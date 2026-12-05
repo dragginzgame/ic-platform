@@ -75,3 +75,59 @@ ceiling and refuses one byte below. Logs: `target/encoder-qualification.log`,
 `target/encoder-signing-regression.log`, `target/encoder-external-regression.log`.
 Platform 0.34.9 is published; see [delivery evidence](https://github.com/dragginzgame/ic-platform/blob/2765be25c8063ceda761e210fadeb9e6fcc97bfe/docs/releases.md#offline-ingress-construction-release). Actual Backup call/lookup, interrupted
 allocation and offline spending-preservation acceptance remain required by #12.
+
+## Offline replicated-call replies
+
+Enable the Platform `replicated-call-reply` feature and call
+`replicated_call::verify_reply` with two browser-carried byte strings, the
+original CBOR call content and the IC certificate. The installer or receiver
+supplies the prepared root key, the authenticated account sender, the Directory
+principal, method name and complete argument bytes. That Directory principal
+also selects the required delegated authority. Set both certificate time windows
+and all input and traversal limits from receiver policy. An accepted result is
+the reply leaf under the recomputed request ID. Toko decodes the result and
+checks the selected Hub before registration.
+
+The decoder shares strict ingress content admission with native. The request ID
+covers the call kind, sender, canister, method, argument, ingress expiry and any
+present nonce. Unknown fields, sender-info assertions, management-canister
+routing and anonymous account bindings refuse. Browser session delegations live
+in the original envelope. Only public call content and certificate bytes cross
+into the verifier. The IC authenticates ingress before certifying execution.
+Certificate freshness concerns the certified observation time. Applications
+own any additional restriction on the age or reuse of the original operation.
+
+Platform calls the upstream representation-independent hash implementation for a
+map of the admitted fields. Version 4.0.1 is locked in both workspaces. The
+existing native transport supplies an independent request-ID comparison. Both
+verification paths authenticate certificates and interpret the same status tree.
+The Wasm product graph excludes Candid, HTTP, Agent and Runtime.
+[Request-hashing supplier](https://docs.rs/ic-representation-independent-hash/4.0.1/ic_representation_independent_hash/)
+
+### Installed evidence
+
+`make qualify-native-signed` installs an echo Directory and a verifier on
+different PocketIC subnets. The verifier takes its trusted root and Directory at
+installation, its account from the IC caller, and its freshness reference from
+IC time. The application-subnet case submits the original call with a
+canister-scoped Ed25519 session-key delegation. The native observer obtains a
+replica-issued certificate for that request. The compiled verifier's eight IC
+imports are checked and include no outbound-call or transport operation.
+
+| Directory proof | Call content | Certificate | Verifier instructions |
+| --- | ---: | ---: | ---: |
+| Direct root | 132 bytes | 295 bytes | 197,586,663 |
+| Delegated application subnet | 132 bytes | 1,145 bytes | 415,425,089 |
+
+Both observed calls passed the fixture's one-billion-instruction ceiling. The
+counter spans the offline verification itself. These measurements apply to the
+two observed proofs on PocketIC 16.1.0. The installed fixture refused content
+above 4,096 bytes and certificates above 16,384 bytes. Both ceilings are checked
+before decoding either input. Certificate verification also caps combined tree
+nodes, depth, delegation bytes and canister range count.
+
+Native refusal tests cover wrong sender, target, method, arguments, nonce and
+request ID, wrong root and delegated authority, stale time, missing or pruned
+status/reply paths, received, processing, done, rejected and unrecognized status.
+A bounded receiver gets reply bytes only from a revealed `replied` leaf for its
+original call. [Platform #61 — Offline replicated-call verification on Wasm](https://github.com/dragginzgame/ic-platform/issues/61)

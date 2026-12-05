@@ -618,32 +618,7 @@ impl PreparedRequestStatus {
     }
 }
 
-/// Certified observation of exactly the original request. Absence and pruning
-/// are not evidence of nonexecution and never authorize replacement submission.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum RequestStatus {
-    /// Certified `received` state.
-    Received,
-    /// Certified `processing` state.
-    Processing,
-    /// Certified exact reply bytes.
-    Replied(Vec<u8>),
-    /// Certified rejection with raw numeric code and diagnostic text.
-    Rejected {
-        /// Raw source code.
-        code: u64,
-        /// Exact message.
-        message: String,
-        /// Optional exact source error code.
-        error_code: Option<String>,
-    },
-    /// Certified terminal marker; reply has been pruned.
-    Done,
-    /// Certified absence of the selected request status.
-    Unknown,
-    /// The witness does not reveal the selected path.
-    Unavailable,
-}
+pub use crate::request_status::RequestStatus;
 /// Immutable verified status with the original certificate and request binding.
 #[derive(Debug)]
 pub struct RequestObservation {
@@ -830,44 +805,13 @@ impl ReadClient {
             time,
             self.config.verification,
         )?;
-        let tree = evidence.tree();
-        let lookup = |name: &[u8]| {
-            tree.lookup_path([b"request_status".as_slice(), update.id.as_slice(), name])
-        };
-        let required = |name: &[u8]| match lookup(name) {
-            LookupResult::Found(bytes) => Ok(bytes),
-            _ => Err(ReadError::MissingPath),
-        };
-        let text = |name: &[u8]| {
-            std::str::from_utf8(required(name)?)
-                .map(str::to_owned)
-                .map_err(|_| ReadError::Packet)
-        };
-        let status = match lookup(b"status") {
-            LookupResult::Absent => RequestStatus::Unknown,
-            LookupResult::Unknown => RequestStatus::Unavailable,
-            LookupResult::Error => return Err(ReadError::Packet),
-            LookupResult::Found(status) => match status {
-                b"received" => RequestStatus::Received,
-                b"processing" => RequestStatus::Processing,
-                b"done" => RequestStatus::Done,
-                b"replied" => RequestStatus::Replied(required(b"reply")?.to_vec()),
-                b"rejected" => RequestStatus::Rejected {
-                    code: unsigned(required(b"reject_code")?)?,
-                    message: text(b"reject_message")?,
-                    error_code: match lookup(b"error_code") {
-                        LookupResult::Absent => None,
-                        LookupResult::Found(value) => Some(
-                            std::str::from_utf8(value)
-                                .map_err(|_| ReadError::Packet)?
-                                .to_owned(),
-                        ),
-                        _ => return Err(ReadError::MissingPath),
-                    },
-                },
-                _ => return Err(ReadError::Packet),
-            },
-        };
+        let status =
+            crate::request_status::request_status(&evidence, &update.id).map_err(|error| {
+                match error {
+                    crate::request_status::StatusError::MissingPath => ReadError::MissingPath,
+                    crate::request_status::StatusError::Packet => ReadError::Packet,
+                }
+            })?;
         Ok(RequestObservation {
             certificate: certificate.to_vec(),
             id: update.id,
@@ -975,24 +919,6 @@ impl ReadClient {
         )
         .await
     }
-}
-
-fn unsigned(bytes: &[u8]) -> Result<u64, ReadError> {
-    let mut value = 0;
-    for (index, byte) in bytes.iter().copied().enumerate() {
-        if index > 9 || (index == 9 && byte > 1) {
-            return Err(ReadError::Packet);
-        }
-        value |= u64::from(byte & 127) << (index * 7);
-        if byte & 128 == 0 {
-            return if index + 1 == bytes.len() {
-                Ok(value)
-            } else {
-                Err(ReadError::Packet)
-            };
-        }
-    }
-    Err(ReadError::Packet)
 }
 
 impl ReadClient {

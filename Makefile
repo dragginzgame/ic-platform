@@ -543,7 +543,13 @@ qualify-caffeine: qualification-tooling-check
 	node qualification/engine-view-wasm.mjs caffeine
 	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)" --package ic-platform-protocol --no-default-features --features caffeine --forbid-pattern '^(ic-platform-runtime|ic-agent|candid|ic-management-canister-types)$$' --require ic-platform-types=1
 
-qualify-native-signed: test-native ic-tools-check
+.PHONY: build-replicated-call-verifier
+build-replicated-call-verifier: qualification-tooling-check
+	$(ENGINE_WASM_ENV) cargo build --locked --manifest-path qualification/Cargo.toml -p runtime-exports --no-default-features --features replicated-call-reply --target wasm32-unknown-unknown --release --target-dir target/replicated-call-reply
+	node qualification/replicated-call-imports.mjs target/replicated-call-reply/wasm32-unknown-unknown/release/runtime_exports.wasm
+	$(PROTOCOL_GRAPH_CHECK) --consumer "$(CURDIR)" --package ic-platform --no-default-features --features replicated-call-reply --forbid-pattern '^(candid|ic-platform-runtime|ic-transport-types|ic-agent|reqwest)$$' --require ic-platform-types=1 --require ic-representation-independent-hash=1
+
+qualify-native-signed: test-native ic-tools-check build-replicated-call-verifier
 	cargo clippy --locked -p ic-platform --no-default-features --features native-signed --all-targets -- -D warnings
 	RUSTDOCFLAGS='-D warnings' cargo doc --locked -p ic-platform --no-default-features --features native-signed --no-deps
 	cargo clippy --locked --manifest-path qualification/Cargo.toml -p platform-certificates --features native-signed-secp256k1 --test native_signed --bin native-signed-installed --bin native-anonymous-installed -- -D warnings
